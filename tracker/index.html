@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>agent tracker</title>
+<title>domneni tracker</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Crect width='200' height='200' rx='44' fill='%230d3a1f'/%3E%3Cg fill='none' stroke='%2335ff7a' stroke-width='14' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M106 34C62 30 32 62 34 102C36 144 70 170 108 166C146 162 170 132 166 94C163 64 142 42 116 36'/%3E%3Cpath d='M134 66L112 112L66 134L88 88Z'/%3E%3C/g%3E%3C/svg%3E">
 <style>
   :root { --g: #35ff7a; --mid: #22a857; --line: #0d3a1f; --bad: #ff5d5d; color-scheme: dark; }
@@ -40,6 +40,7 @@
   h3 { font-weight: 700; padding-bottom: 6px; }
   h3 span, h3 small { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
   h3 small { font-weight: 400; color: var(--mid); }
+  h3 em { font-style: normal; font-weight: 400; color: var(--mid); margin-left: 1ch; }
   h3 div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; font-variant-numeric: tabular-nums; }
   ol { list-style: none; margin: 0; padding: 0; overflow-y: auto; overflow-anchor: none; min-height: 0; scrollbar-color: var(--line) #000; }
   ol li { display: grid; grid-template-columns: 6ch 1fr; padding: 2px 0; border: 0; color: var(--mid); overflow-wrap: anywhere; }
@@ -60,8 +61,10 @@
   .doing li p { color: #8dffb4; } li p.now, .doing li p.now { color: var(--g); }
   .top span, .top button { font-weight: 700; }
   .top button { font-family: inherit; font-size: inherit; line-height: inherit; text-align: left; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
-  li.can { cursor: pointer; } li.can:hover .top, li.picked .top { color: #d6ffe3; }
-  article { transition: opacity .15s; } .picking article:not(.picked) { opacity: .3; }
+  li.can { cursor: pointer; } li.can:hover .top { color: #d6ffe3; }
+  #board .top, article { transition: opacity .15s; }
+  #board.picking li:not(.picked) .top, .picking article:not(.picked) { opacity: .3; }
+  article { cursor: pointer; }
   article.picked { box-shadow: inset 0 0 0 1px var(--g), inset 0 0 24px rgba(53, 255, 122, .25); }
   button:focus-visible { outline: 1px solid var(--g); outline-offset: 2px; }
   .done li { color: var(--mid); }
@@ -74,7 +77,7 @@
 </head>
 <body>
 <main>
-  <header><div><h1>agent tracker</h1><div id="top"><dl id="stats"></dl><figure><figcaption>tasks by round</figcaption><div id="rounds"></div></figure></div><p id="lost" role="status">the server is not running</p></div><div id="side"><button type="button" id="reset">reset</button><b id="all"></b></div></header>
+  <header><div><h1>domneni tracker</h1><div id="top"><dl id="stats"></dl><figure><figcaption>tasks by round</figcaption><div id="rounds"></div></figure></div><p id="lost" role="status">the server is not running</p></div><div id="side"><button type="button" id="reset">reset</button><b id="all"></b></div></header>
   <div class="bar"><i id="allbar"></i></div>
   <div id="agents" aria-label="Agents"></div>
   <div id="board">
@@ -92,28 +95,32 @@
   const clock = (t) => new Date(t).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hour12: false });
   const bar = (p) => { const i = el("i"); i.style.width = p + "%"; return el("div", "bar", i); };
   const span = (ms) => { const m = Math.max(0, Math.round(ms / 60000)); return m < 60 ? m + "m" : Math.floor(m / 60) + "h " + (m % 60) + "m"; };
-  // a click on an item in work lights up the cards of its agents, another one lets go
-  let picked = "";
-  function pick(i, bring) {
-    const who = i?.who || [];
+  // a click on an item lights up its agents, a click on an agent lights up its tasks; a click anywhere lets go
+  let picked = "", board = [];
+  function pick(bring) {
+    const item = picked.startsWith("item:") && board.find((i) => i.id === picked.slice(5));
+    const agent = picked.startsWith("agent:") ? picked.slice(6) : "";
+    const who = item ? item.who || [] : agent ? [agent] : [];
+    const ids = item ? [item.id] : agent ? board.filter((i) => i.stage !== "done" && i.who?.includes(agent)).map((i) => i.id) : [];
     for (const [name, c] of cards) c.box.classList.toggle("picked", who.includes(name));
     const lit = $("agents").querySelectorAll(".picked");
     $("agents").classList.toggle("picking", lit.length > 0);
-    for (const li of $("board").querySelectorAll("li")) { const on = !!i && li.dataset.id === i.id; li.classList.toggle("picked", on); li.querySelector("button")?.setAttribute("aria-pressed", on); }
+    for (const li of $("board").querySelectorAll("li")) { const on = ids.includes(li.dataset.id); li.classList.toggle("picked", on); li.querySelector("button")?.setAttribute("aria-pressed", on); }
+    $("board").classList.toggle("picking", ids.length > 0);
     if (bring && lit.length) lit[0].scrollIntoView({ block: "nearest", inline: "nearest" });
   }
   function clickable(li, i) {
     li.className = "can";
     li.dataset.id = i.id;
     li.querySelector(".top span").replaceWith(Object.assign(el("button", "", i.name), { type: "button" }));
-    li.onclick = () => { if (getSelection().toString()) return; picked = picked === i.id ? "" : i.id; pick(picked && i, true); };
+    li.onclick = () => { if (getSelection().toString()) return; picked = picked === "item:" + i.id ? "" : "item:" + i.id; pick(true); };
     return li;
   }
   document.addEventListener("click", (e) => {
     if (!picked || getSelection().toString()) return;
-    if (e.composedPath().some((n) => n.matches?.("#board li.can"))) return;
+    if (e.composedPath().some((n) => n.matches?.("#board li.can, #agents article"))) return;
     picked = "";
-    pick(null, false);
+    pick(false);
   });
   // held: somebody works on it this moment; begun and not held = it waits, for a build or for its turn
   // sent back: the reviewer's reason stays on the card until it passes
@@ -130,10 +137,16 @@
       c = { name: el("span", "", a.name), state: el("small"), used: el("small"), tasks: el("p"), steps: el("ol"), seen: new Set() };
       c.name.title = a.name;
       c.box = el("article", "", el("h3", "", c.name, el("div", "", c.state, c.used)), c.tasks, c.steps);
+      c.box.onclick = () => { if (getSelection().toString()) return; picked = picked === "agent:" + a.name ? "" : "agent:" + a.name; pick(true); };
       cards.set(a.name, c);
     }
     c.box.className = a.state;
-    c.used.textContent = inOut(a.used);
+    c.used.textContent = a.used || !a.harness ? inOut(a.used) : "";
+    if (c.harness !== a.harness) {
+      c.harness = a.harness;
+      c.name.replaceChildren(a.name, ...(a.harness ? [el("em", "", a.harness)] : []));
+      c.name.title = [a.name, a.harness].filter(Boolean).join(" · ");
+    }
     // what it has in hand, a passed item leaves
     c.tasks.textContent = items.filter((i) => i.stage !== "done" && i.who?.includes(a.name)).map((i) => i.name).join(" · ") || "no task on the board";
     c.state.textContent = a.state + " · " + span((a.state === "running" || a.state === "waiting" ? Date.now() : a.last) - a.since);
@@ -152,7 +165,8 @@
   // an agent that spends no tokens for a while waits: for a build, a test, its turn
   const spent = new Map();
   function state(a) {
-    if (a.state !== "running") return a.state;
+    // counts told now and then say nothing about this minute
+    if (a.state !== "running" || a.used?.told || (a.harness && !a.used)) return a.state;
     const s = spent.get(a.name);
     const used = (a.used?.in || 0) + (a.used?.out || 0);
     const seen = !s ? { used, at: a.last } : s.used !== used ? { used, at: Date.now() } : s;
@@ -186,7 +200,7 @@
     const late = sum((i) => (i.percent === 100 && (i.at || 0) > Date.now() - 90 * 60e3 ? pts(i) : 0));
     const pace = Math.max(ran / earned, late ? Math.min(ran, 90 * 60e3) / late : 0);
     const left = open && earned >= 5 && ran ? Math.ceil((pace * open * (1 + Math.max(0.3, back))) / 900e3) * 900e3 : 0;
-    document.title = all + "% agent tracker";
+    document.title = all + "% domneni tracker";
     $("all").textContent = all + "%";
     $("allbar").style.width = all + "%";
     const lists = { planned: [], building: [], testing: [], review: [], done: [] };
@@ -197,6 +211,7 @@
       const list = i.stage === "reviewing" ? "review" : i.stage;
       const held = list !== "done" && !!i.who?.some((w) => working.includes(w));
       const c = card(i, list !== "done" && !!i.who?.some((w) => busy.includes(w)));
+      c.dataset.id = i.id;
       lists[list].push(held && list !== "planned" ? clickable(c, i) : c);
     }
     lists.done.reverse();
@@ -210,16 +225,19 @@
     const most = Math.max(1, ...rounds);
     $("rounds").replaceChildren(...rounds.map((n, k) => { const bar = el("i"); bar.style.height = (n / most) * 52 + "px"; return el("div", "", el("span", "", String(n)), bar, el("small", "", String(k + 1))); }));
     $("stats").replaceChildren(
-      group(["tasks done", lists.done.length + " / " + items.length], ["agents running", String(n("running"))], ["agents waiting", String(n("waiting"))]),
+      group(["tasks done", lists.done.length + " / " + items.length], ["agents at work", String(working.length)], ["waiting on a test", String(n("waiting"))]),
       group(["run time", span(ran)], ["time left", left ? "≈ " + span(left) : "–"], ["started at", times.length ? clock(times[0]) : "–"], ["updated at", clock(Math.max(s.updated, ...s.agents.map((a) => a.last)))]),
       group(["tokens in", tokens(s.used?.in), tokens(s.used?.cached) + " cached"], ["tokens out", tokens(s.used?.out)], ["total tokens", tokens((s.used?.in || 0) + (s.used?.out || 0))],
         ["5-hour limit", ...limit(s.limits?.five, clock)], ["week limit", ...limit(s.limits?.week, day)]));
     // in the order they started, so a new step moves no card
     agents(s.agents.filter((a) => !["done", "failed"].includes(a.state)).sort((a, b) => a.since - b.since), items);
     if (focused) $("board").querySelector(`[data-id="${focused}"] button`)?.focus({ preventScroll: true });
-    const still = [...lists.building, ...lists.testing, ...lists.review].some((li) => li.dataset.id === picked) && items.find((i) => i.id === picked);
+    board = items;
+    const still = picked.startsWith("item:")
+      ? [...lists.building, ...lists.testing, ...lists.review].some((li) => li.dataset.id === picked.slice(5))
+      : picked.startsWith("agent:") && s.agents.some((a) => a.name === picked.slice(6) && !["done", "failed"].includes(a.state));
     if (!still) picked = "";
-    pick(still, false);
+    pick(false);
   }
   $("reset").onclick = () => { if (!confirm("Reset the board?")) return; localStorage.setItem("reset", Date.now()); localStorage.removeItem("cleared"); cards.clear(); last = ""; read(); };
   const read = () => fetch("/state?from=" + Number(localStorage.getItem("reset") || 0)).then((r) => r.json()).then(draw).catch(() => { $("lost").style.visibility = "visible"; });

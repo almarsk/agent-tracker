@@ -46,7 +46,8 @@ function readOn(f) {
       const u = d.message.usage;
       log.used.set(d.message.id, { at: Date.parse(d.timestamp), n: weight(u), in: (u.input_tokens || 0) + (u.cache_read_input_tokens || 0) + (u.cache_creation_input_tokens || 0), out: u.output_tokens || 0, cached: u.cache_read_input_tokens || 0 });
       for (const b of Array.isArray(d.message.content) ? d.message.content : []) {
-        const m = !log.name && b.type === "tool_use" && /tell\.mjs ([a-z0-9-]+)/.exec(b.input?.command || "");
+        // an agent's own line: not the launcher's harness or tokens, nor the failed it writes for a dead one
+        const m = !log.name && b.type === "tool_use" && /tell\.mjs ([a-z0-9-]+)(?![a-z0-9-])(?!\s+(?:harness|tokens|failed)\b)/.exec(b.input?.command || "");
         if (m) log.name = m[1];
       }
     }
@@ -70,11 +71,13 @@ export function usage(agents, from = 0) {
   const seen = new Set(), by = {}, io = {}, total = { in: 0, out: 0, cached: 0 };
   let all = 0;
   for (const log of logs.values()) {
-    const since = agents.find((a) => a.name === log.name)?.since;
-    if (since === undefined) continue;
+    const run = agents.find((a) => a.name === log.name);
+    if (!run) continue;
+    // a little before its first step, never into the run that had the name before
+    const since = Math.max(run.since - 600e3, run.after || 0);
     for (const [id, u] of log.used) {
       // a session that was branched carries the old answers in both logs
-      if (seen.has(id) || u.at < since - 600e3 || u.at < from) continue;
+      if (seen.has(id) || u.at < since || u.at < from) continue;
       seen.add(id);
       by[log.name] = (by[log.name] || 0) + u.n;
       all += u.n;

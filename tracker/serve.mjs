@@ -8,12 +8,18 @@ import { Worker } from "node:worker_threads";
 const PORT = Number(process.env.TRACKER_PORT || 4747);
 const at = (f) => new URL(f, import.meta.url);
 
+const lines = (f) => (existsSync(at(f)) ? readFileSync(at(f), "utf8").split("\n").filter(Boolean).flatMap((l) => { try { return [JSON.parse(l)]; } catch { return []; } }) : []);
 function agents() {
   if (!existsSync(at("agents/"))) return [];
   return readdirSync(at("agents/")).filter((f) => f.endsWith(".jsonl")).map((f) => {
-    const steps = readFileSync(at("agents/" + f), "utf8").split("\n").filter(Boolean).flatMap((l) => { try { return [JSON.parse(l)]; } catch { return []; } });
+    const name = f.slice(0, -6), steps = lines("agents/" + f);
     const last = steps.at(-1);
-    return last && { name: f.slice(0, -6), state: last.state, since: steps[0].at, last: last.at, steps };
+    if (!last) return;
+    // a name used again after done or failed is a new run: its clock and its counts start over
+    const ended = steps.slice(0, -1).findLastIndex((s) => s.state !== "running");
+    const after = ended < 0 ? 0 : steps[ended].at;
+    const launch = lines(`agents/${name}.launch`).filter((l) => l.at > after);
+    return { name, state: last.state, since: steps[ended + 1].at, after, last: last.at, harness: launch.findLast((l) => l.harness)?.harness, told: launch.findLast((l) => l.used)?.used, steps };
   }).filter(Boolean).sort((a, b) => (a.state !== "running") - (b.state !== "running") || b.last - a.last);
 }
 // the logs are big, one look every ten seconds is enough
@@ -42,11 +48,15 @@ function state(from) {
   const list = agents();
   if (!busy && (Date.now() - looked > 10e3 || from !== counted)) {
     busy = true; looked = Date.now(); counted = from;
-    counter.postMessage({ agents: list.map(({ name, since }) => ({ name, since })), from });
+    counter.postMessage({ agents: list.map(({ name, since, after }) => ({ name, since, after })), from });
   }
   const exists = existsSync(at("pipeline.json"));
-  const p = exists ? JSON.parse(readFileSync(at("pipeline.json"), "utf8")) : { title: "Agent tracker", items: [] };
-  return { ...p, items: reported(p.items, list), updated: exists ? statSync(at("pipeline.json")).mtimeMs : 0, used: used.total, limits: limits(), agents: list.map((a) => ({ ...a, used: used.io?.[a.name] })) };
+  const p = exists ? JSON.parse(readFileSync(at("pipeline.json"), "utf8")) : { title: "domneni tracker", items: [] };
+  // a log on this computer wins, else what was told for this agent
+  const each = list.map(({ told, ...a }) => ({ ...a, used: used.io?.[a.name] || (a.last >= from ? told : undefined) }));
+  const total = { in: 0, out: 0, cached: 0, ...used.total };
+  for (const a of each) if (a.used?.told) for (const k of ["in", "out", "cached"]) total[k] += a.used[k];
+  return { ...p, items: reported(p.items, list), updated: exists ? statSync(at("pipeline.json")).mtimeMs : 0, used: total, limits: limits(), agents: each };
 }
 
 createServer((req, res) => {

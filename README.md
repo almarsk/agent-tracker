@@ -1,13 +1,13 @@
-# agent tracker
+# domneni tracker
 - a live page of the work, many agents at once
 - it watches, it starts nothing and assigns nothing
-- give an agent this repo's link: https://github.com/almarsk/agent-tracker
+- give an agent this repo's link: https://github.com/almarsk/domneni-tracker
 
 ## put it in a project
 - clone, copy `tracker/` into the project as `.tracker/`
-- copy `skills/agent-tracker` into the project's skills folder
-  - Cursor: `.cursor/skills/agent-tracker`
-  - Claude Code: `.claude/skills/agent-tracker`
+- copy `skills/domneni-tracker` into the project's skills folder
+  - Cursor: `.cursor/skills/domneni-tracker`
+  - Claude Code: `.claude/skills/domneni-tracker`
 - `node .tracker/serve.mjs`, then http://localhost:4747
 - another port: `TRACKER_PORT=4750 node .tracker/serve.mjs`
 - Node 18 or newer, no packages to install
@@ -15,7 +15,8 @@
 ## the files
 - `pipeline.json`: the items, written by `set.mjs`
 - `agents/NAME.jsonl`: each agent's steps, written by `tell.mjs`
-- both stay on this computer, not in git
+- `agents/NAME.launch`: its harness and told token counts
+- all stay on this computer, not in git
 - token counts come from the logs Claude Code keeps for this project
   - no logs: the board still works, the counts stay empty
 - `USAGE_LOGS`: another log folder, when the default is wrong
@@ -32,6 +33,11 @@
 - end the line with how far an item is: `ID=60`, `ID=test`, `ID=built`
 - last line: `tell.mjs NAME done "what came out"`, or `failed "why"`
 - the skill is the loop: building, testing, review, done
+
+## other harnesses
+- whoever starts an agent names it: `node .tracker/tell.mjs NAME harness cursor`
+- without Claude Code logs: `node .tracker/tell.mjs NAME tokens IN OUT [CACHED]`
+- a name used again after `done` or `failed` starts its clock again
 
 ## the board
 - planned, building, testing, review, done
