@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>agent tracker</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Crect width='200' height='200' rx='44' fill='%230d3a1f'/%3E%3Cg fill='none' stroke='%2335ff7a' stroke-width='14' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M106 34C62 30 32 62 34 102C36 144 70 170 108 166C146 162 170 132 166 94C163 64 142 42 116 36'/%3E%3Cpath d='M134 66L112 112L66 134L88 88Z'/%3E%3C/g%3E%3C/svg%3E">
+<style>
+  :root { --g: #35ff7a; --mid: #22a857; --line: #0d3a1f; --bad: #ff5d5d; color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #000; color: var(--g); font: 14px/1.5 ui-monospace, "JetBrains Mono", Menlo, Consolas, monospace; }
+  main { height: 100dvh; padding: 20px 24px; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 2fr) minmax(0, 3fr); gap: 16px; }
+  header { display: flex; justify-content: space-between; align-items: end; gap: 24px; }
+  h1, h2, h3, p { margin: 0; font-size: 1rem; font-weight: 400; }
+  #stats { display: flex; flex-wrap: wrap; gap: 12px 0; margin: 14px 0 0; }
+  #stats > div { padding: 0 24px; border-left: 1px solid var(--line); min-width: 13ch; }
+  #stats > div:first-child { padding-left: 0; border-left: 0; }
+  dt, dd { margin: 0; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  dt { color: var(--mid); font-size: 13px; }
+  dd { font-size: 16px; text-align: right; }
+  dd + dd { color: var(--mid); font-size: 13px; text-align: left; margin-left: -6px; }
+  #stats dl { display: grid; grid-template-columns: auto auto auto; justify-content: start; align-items: baseline; gap: 2px 16px; margin: 0; }
+  #top { display: flex; flex-wrap: wrap; align-items: end; gap: 12px 40px; }
+  #rounds { margin: 0; display: flex; align-items: end; gap: 6px; height: 84px; }
+  #rounds div { width: 3ch; height: 100%; display: flex; flex-direction: column; justify-content: end; align-items: center; font-size: 12px; font-variant-numeric: tabular-nums; }
+  #rounds i { width: 100%; background: var(--g); }
+  #rounds small { color: var(--mid); border-top: 1px solid var(--line); width: 100%; text-align: center; }
+  figure { margin: 0; } figcaption { color: var(--mid); font-size: 13px; }
+  #lost { color: var(--bad); visibility: hidden; }
+  #all { font-size: 64px; line-height: .9; font-variant-numeric: tabular-nums; text-shadow: 0 0 24px rgba(53, 255, 122, .45); }
+  .bar { height: 4px; background: var(--line); overflow: hidden; }
+  .bar i { display: block; height: 100%; background: var(--g); box-shadow: 0 0 8px var(--g); transition: width .8s; }
+  main > .bar { height: 10px; }
+  #agents { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(230px, 1fr); gap: 16px; min-height: 0; overflow-x: auto; scrollbar-color: var(--line) #000; }
+  article { border: 1px solid var(--line); padding: 10px 12px; display: flex; flex-direction: column; min-height: 0; }
+  article.running { border-color: var(--g); }
+  article.waiting { border-style: dashed; border-color: var(--mid); }
+  article.waiting h3 { color: var(--mid); }
+  article.failed,article.failed h3 { border-color: var(--bad); color: var(--bad); }
+  h3 { font-weight: 700; padding-bottom: 6px; }
+  h3 span, h3 small { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  h3 small { font-weight: 400; color: var(--mid); }
+  h3 div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; font-variant-numeric: tabular-nums; }
+  ol { list-style: none; margin: 0; padding: 0; overflow-y: auto; overflow-anchor: none; min-height: 0; scrollbar-color: var(--line) #000; }
+  ol li { display: grid; grid-template-columns: 6ch 1fr; padding: 2px 0; border: 0; color: var(--mid); overflow-wrap: anywhere; }
+  .running ol li:first-child { color: var(--g); }
+  .running ol li:first-child span::after { content: "▮"; margin-left: 4px; animation: blink 1.2s steps(2) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  #board { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; min-height: 0; }
+  section { display: flex; flex-direction: column; min-height: 0; }
+  h2 { display: flex; justify-content: space-between; padding-bottom: 6px; border-bottom: 1px solid var(--line); font-weight: 700; }
+  ul { list-style: none; margin: 0; padding: 0; overflow-y: auto; min-height: 0; scrollbar-color: var(--line) #000; }
+  ul li { padding: 8px 4px 10px 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+  li small { display: block; color: var(--mid); font-size: 12px; }
+  .top { display: flex; justify-content: space-between; gap: 12px; }
+  .top b { white-space: nowrap; font-weight: 400; }
+  li .bar { margin: 6px 0 4px; }
+  li p { margin-top: 4px; font-size: 13px; color: var(--mid); line-height: 1.45; }
+  li p.unread, .doing li p.unread { color: var(--g); }
+  .doing li p { color: #8dffb4; } li p.now, .doing li p.now { color: var(--g); }
+  .top span, .top button { font-weight: 700; }
+  .top button { font-family: inherit; font-size: inherit; line-height: inherit; text-align: left; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+  li.can { cursor: pointer; } li.can:hover .top, li.picked .top { color: #d6ffe3; }
+  article { transition: opacity .15s; } .picking article:not(.picked) { opacity: .3; }
+  article.picked { box-shadow: inset 0 0 0 1px var(--g), inset 0 0 24px rgba(53, 255, 122, .25); }
+  button:focus-visible { outline: 1px solid var(--g); outline-offset: 2px; }
+  .done li { color: var(--mid); }
+  #side { align-self: stretch; display: flex; flex-direction: column; justify-content: space-between; align-items: end; gap: 8px; }
+  #reset { font: inherit; line-height: 1; padding: 4px 10px; color: var(--g); background: none; border: 1px solid var(--line); cursor: pointer; }
+  #reset:hover { border-color: var(--g); }
+  @media (max-width: 800px) { header { gap: 8px; } #side { justify-content: start; } #all { font-size: 36px; } #stats { display: grid; grid-template-columns: 1fr 1fr; } #stats > div { padding: 0; border: 0; min-width: 0; } main { height: auto; padding: 16px; grid-template-rows: none; } #agents { grid-auto-flow: row; grid-auto-columns: auto; } article { max-height: 260px; } #board { grid-template-columns: 1fr; } ul { overflow: visible; } }
+  @media (prefers-reduced-motion: reduce) { .bar i { transition: none; } .running ol li:first-child span::after { animation: none; } }
+</style>
+</head>
+<body>
+<main>
+  <header><div><h1>agent tracker</h1><div id="top"><dl id="stats"></dl><figure><figcaption>tasks by round</figcaption><div id="rounds"></div></figure></div><p id="lost" role="status">the server is not running</p></div><div id="side"><button type="button" id="reset">reset</button><b id="all"></b></div></header>
+  <div class="bar"><i id="allbar"></i></div>
+  <div id="agents" aria-label="Agents"></div>
+  <div id="board">
+    <section><h2><span>planned</span><span id="n-planned"></span></h2><ul id="planned"></ul></section>
+    <section class="doing"><h2><span>building</span><span id="n-building"></span></h2><ul id="building"></ul></section>
+    <section class="doing"><h2><span>testing</span><span id="n-testing"></span></h2><ul id="testing"></ul></section>
+    <section class="doing"><h2><span>review</span><span id="n-review"></span></h2><ul id="review"></ul></section>
+    <section class="done"><h2><span>done</span><span id="n-done"></span></h2><ul id="done"></ul></section>
+  </div>
+</main>
+<script>
+  if (location.protocol === "file:") location.href = "http://localhost:4747/";
+  const $ = (id) => document.getElementById(id);
+  const el = (tag, cls, ...kids) => { const n = document.createElement(tag); if (cls) n.className = cls; n.append(...kids); return n; };
+  const clock = (t) => new Date(t).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hour12: false });
+  const bar = (p) => { const i = el("i"); i.style.width = p + "%"; return el("div", "bar", i); };
+  const span = (ms) => { const m = Math.max(0, Math.round(ms / 60000)); return m < 60 ? m + "m" : Math.floor(m / 60) + "h " + (m % 60) + "m"; };
+  // a click on an item in work lights up the cards of its agents, another one lets go
+  let picked = "";
+  function pick(i, bring) {
+    const who = i?.who || [];
+    for (const [name, c] of cards) c.box.classList.toggle("picked", who.includes(name));
+    const lit = $("agents").querySelectorAll(".picked");
+    $("agents").classList.toggle("picking", lit.length > 0);
+    for (const li of $("board").querySelectorAll("li")) { const on = !!i && li.dataset.id === i.id; li.classList.toggle("picked", on); li.querySelector("button")?.setAttribute("aria-pressed", on); }
+    if (bring && lit.length) lit[0].scrollIntoView({ block: "nearest", inline: "nearest" });
+  }
+  function clickable(li, i) {
+    li.className = "can";
+    li.dataset.id = i.id;
+    li.querySelector(".top span").replaceWith(Object.assign(el("button", "", i.name), { type: "button" }));
+    li.onclick = () => { if (getSelection().toString()) return; picked = picked === i.id ? "" : i.id; pick(picked && i, true); };
+    return li;
+  }
+  document.addEventListener("click", (e) => {
+    if (!picked || getSelection().toString()) return;
+    if (e.composedPath().some((n) => n.matches?.("#board li.can"))) return;
+    picked = "";
+    pick(null, false);
+  });
+  // held: somebody works on it this moment; begun and not held = it waits, for a build or for its turn
+  // sent back: the reviewer's reason stays on the card until it passes
+  const card = (i, held) => el("li", "", el("div", "top", el("span", "", i.name),el("b", "", i.percent + "%")), ...(i.percent > 0 && i.percent < 100 ? [bar(i.percent)] : []), el("small", "", i.stage === "planned" ? i.area : i.area + " · round " + i.round), el("p", "", i.text || ""), ...(i.back && i.stage !== "done" ? [el("p", "unread", "sent back: " + i.back)] : i.note ? [el("p", held ? "now" : "", (i.percent === 100 ? "" : held ? "now: " : "waits: ") + i.note)] : []));
+  // an agent keeps its card, a redraw only adds what is new: whoever scrolled somewhere stays there
+  const tokens = (n) => ((n || 0) / 1e6).toFixed(1) + "M";
+  const inOut = (t) => tokens(t?.in) + " in · " + tokens(t?.out) + " out";
+  // one column of the header: what belongs together, a line each
+  const group = (...rows) => el("div", "", el("dl", "", ...rows.flatMap(([label, value, note]) => [el("dt", "", label), el("dd", "", value), el("dd", "", note || "")])));
+  const cards = new Map();
+  function agent(a, items) {
+    let c = cards.get(a.name);
+    if (!c) {
+      c = { name: el("span", "", a.name), state: el("small"), used: el("small"), tasks: el("p"), steps: el("ol"), seen: new Set() };
+      c.name.title = a.name;
+      c.box = el("article", "", el("h3", "", c.name, el("div", "", c.state, c.used)), c.tasks, c.steps);
+      cards.set(a.name, c);
+    }
+    c.box.className = a.state;
+    c.used.textContent = inOut(a.used);
+    // what it has in hand, a passed item leaves
+    c.tasks.textContent = items.filter((i) => i.stage !== "done" && i.who?.includes(a.name)).map((i) => i.name).join(" · ") || "no task on the board";
+    c.state.textContent = a.state + " · " + span((a.state === "running" || a.state === "waiting" ? Date.now() : a.last) - a.since);
+    // newest step on top
+    const id = (s) => s.at + s.text, from = c.steps.scrollTop, before = c.steps.scrollHeight;
+    if ([...c.seen].some((k) => !a.steps.some((s) => id(s) === k))) { c.seen.clear(); c.steps.replaceChildren(); }
+    for (const s of a.steps) if (!c.seen.has(id(s))) { c.seen.add(id(s)); c.steps.prepend(el("li", "", clock(s.at), el("span", "", s.text))); }
+    if (from) c.steps.scrollTop = from + c.steps.scrollHeight - before;
+    return c.box;
+  }
+  function agents(list, items) {
+    const boxes = list.map((a) => agent(a, items));
+    for (const b of [...$("agents").children]) if (!boxes.includes(b)) b.remove();
+    boxes.forEach((b, i) => { if ($("agents").children[i] !== b) $("agents").insertBefore(b, $("agents").children[i] || null); });
+  }
+  // an agent that spends no tokens for a while waits: for a build, a test, its turn
+  const spent = new Map();
+  function state(a) {
+    if (a.state !== "running") return a.state;
+    const s = spent.get(a.name);
+    const used = (a.used?.in || 0) + (a.used?.out || 0);
+    const seen = !s ? { used, at: a.last } : s.used !== used ? { used, at: Date.now() } : s;
+    spent.set(a.name, seen);
+    return Date.now() - Math.max(seen.at, a.last) > 90e3 ? "waiting" : "running";
+  }
+  let last = "";
+  function draw(s) {
+    $("lost").style.visibility = "hidden";
+    s = { ...s, agents: s.agents.map((a) => ({ ...a, state: state(a) })) };
+    const now = JSON.stringify(s) + Math.floor(Date.now() / 60000);
+    if (now === last) return;
+    last = now;
+    // reset leaves out everything from before it, in this browser only; an item or agent heard of again comes back
+    const from = Number(localStorage.getItem("reset") || 0);
+    const heard = (i) => Math.max(i.at || 0, ...s.agents.flatMap((a) => a.steps.filter((x) => x.items && i.id in x.items).map((x) => x.at)));
+    // the run's time: the gaps between steps while somebody worked, a pause over ten minutes does not count
+    const times = s.agents.flatMap((a) => a.steps.map((x) => x.at)).filter((t) => t > from).sort((a, b) => a - b);
+    if (s.agents.some((a) => a.state === "running" || a.state === "waiting")) times.push(Date.now());
+    const ran = times.reduce((n, t, k) => n + (k && t - times[k - 1] <= 600e3 ? t - times[k - 1] : 0), 0);
+    s = { ...s, items: s.items.filter((i) => !from || heard(i) > from), agents: s.agents.filter((a) => a.last > from) };
+    const items = s.items;
+    // by points, so a large item counts for more than a small one
+    const pts = (i) => i.points || 2, sum = (f) => items.reduce((n, i) => n + f(i), 0);
+    const all = items.length ? Math.floor(sum((i) => pts(i) * i.percent) / sum(pts)) : 0;
+    // time left: the run's pace per point, built but not reviewed still counts as open, plus what gets sent back
+    const share = (i) => (i.percent === 100 ? 1 : Math.min(i.percent, 85) / 100);
+    const earned = sum((i) => pts(i) * share(i)), open = sum((i) => pts(i) * (1 - share(i)));
+    const back = items.filter((i) => i.back).length / Math.max(1, items.filter((i) => i.percent === 100).length);
+    // the slower of the whole run's pace and the last 90 minutes': the end of a run has fewer agents at once
+    const late = sum((i) => (i.percent === 100 && (i.at || 0) > Date.now() - 90 * 60e3 ? pts(i) : 0));
+    const pace = Math.max(ran / earned, late ? Math.min(ran, 90 * 60e3) / late : 0);
+    const left = open && earned >= 5 && ran ? Math.ceil((pace * open * (1 + Math.max(0.3, back))) / 900e3) * 900e3 : 0;
+    document.title = all + "% agent tracker";
+    $("all").textContent = all + "%";
+    $("allbar").style.width = all + "%";
+    const lists = { planned: [], building: [], testing: [], review: [], done: [] };
+    const working = s.agents.filter((a) => !["done", "failed"].includes(a.state)).map((a) => a.name);
+    const busy = s.agents.filter((a) => a.state === "running").map((a) => a.name);
+        const focused = $("board").contains(document.activeElement) && document.activeElement.closest("li")?.dataset.id;
+    for (const i of items) {
+      const list = i.stage === "reviewing" ? "review" : i.stage;
+      const held = list !== "done" && !!i.who?.some((w) => working.includes(w));
+      const c = card(i, list !== "done" && !!i.who?.some((w) => busy.includes(w)));
+      lists[list].push(held && list !== "planned" ? clickable(c, i) : c);
+    }
+    lists.done.reverse();
+    for (const [k, l] of Object.entries(lists)) { const at = $(k).scrollTop; $(k).replaceChildren(...l); $(k).scrollTop = at; $("n-" + k).textContent = l.length; }
+    const n = (state) => s.agents.filter((a) => a.state === state).length;
+    const day = (t) => new Date(t).toLocaleDateString("en", { weekday: "short" }) + " " + clock(t);
+    const limit = (l, when) => (l ? [l.percent + "%", "resets " + when(l.until)] : ["–"]);
+    // how many started, unfinished tasks sit on each round (1 = first try, 2 = sent back once, ...)
+    const going = items.filter((i) => i.stage !== "planned" && i.stage !== "done");
+    const rounds = Array.from({ length: Math.max(3, ...items.map((i) => i.round || 1)) }, (_, k) => going.filter((i) => (i.round || 1) === k + 1).length);
+    const most = Math.max(1, ...rounds);
+    $("rounds").replaceChildren(...rounds.map((n, k) => { const bar = el("i"); bar.style.height = (n / most) * 52 + "px"; return el("div", "", el("span", "", String(n)), bar, el("small", "", String(k + 1))); }));
+    $("stats").replaceChildren(
+      group(["tasks done", lists.done.length + " / " + items.length], ["agents running", String(n("running"))], ["agents waiting", String(n("waiting"))]),
+      group(["run time", span(ran)], ["time left", left ? "≈ " + span(left) : "–"], ["started at", times.length ? clock(times[0]) : "–"], ["updated at", clock(Math.max(s.updated, ...s.agents.map((a) => a.last)))]),
+      group(["tokens in", tokens(s.used?.in), tokens(s.used?.cached) + " cached"], ["tokens out", tokens(s.used?.out)], ["total tokens", tokens((s.used?.in || 0) + (s.used?.out || 0))],
+        ["5-hour limit", ...limit(s.limits?.five, clock)], ["week limit", ...limit(s.limits?.week, day)]));
+    // in the order they started, so a new step moves no card
+    agents(s.agents.filter((a) => !["done", "failed"].includes(a.state)).sort((a, b) => a.since - b.since), items);
+    if (focused) $("board").querySelector(`[data-id="${focused}"] button`)?.focus({ preventScroll: true });
+    const still = [...lists.building, ...lists.testing, ...lists.review].some((li) => li.dataset.id === picked) && items.find((i) => i.id === picked);
+    if (!still) picked = "";
+    pick(still, false);
+  }
+  $("reset").onclick = () => { if (!confirm("Reset the board?")) return; localStorage.setItem("reset", Date.now()); localStorage.removeItem("cleared"); cards.clear(); last = ""; read(); };
+  const read = () => fetch("/state?from=" + Number(localStorage.getItem("reset") || 0)).then((r) => r.json()).then(draw).catch(() => { $("lost").style.visibility = "visible"; });
+  read();
+  setInterval(read, 2000);
+</script>
+</body>
+</html>
