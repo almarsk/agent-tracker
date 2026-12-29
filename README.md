@@ -1,13 +1,13 @@
 # agent tracker
 - a live page of the work, many agents at once
 - it watches, it starts nothing and assigns nothing
-- give an agent this repo's link: https://github.com/almarsk/domneni-tracker
+- give an agent this repo's link: https://github.com/almarsk/agent-tracker
 
 ## put it in a project
 - clone, copy `tracker/` into the project as `.tracker/`
-- copy `skills/domneni-tracker` into the project's skills folder
-  - Cursor: `.cursor/skills/domneni-tracker`
-  - Claude Code: `.claude/skills/domneni-tracker`
+- copy `skills/agent-tracker` into the project's skills folder
+  - Cursor: `.cursor/skills/agent-tracker`
+  - Claude Code: `.claude/skills/agent-tracker`
 - `node .tracker/serve.mjs`, then http://localhost:4747
 - another port: `TRACKER_PORT=4750 node .tracker/serve.mjs`
 - Node 18 or newer, no packages to install

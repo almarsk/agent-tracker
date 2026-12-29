@@ -54,7 +54,7 @@ function readOn(f) {
   } finally { closeSync(fd); }
 }
 
-// the 5-hour and the weekly limit, left here by the status line (~/.claude/limits.sh); a window that ended says nothing
+// the 5-hour and the weekly limit, read from ~/.claude/limits.json when a status line writes it; a window that ended says nothing
 export function limits() {
   try {
     const l = JSON.parse(readFileSync(join(homedir(), ".claude/limits.json"), "utf8"));

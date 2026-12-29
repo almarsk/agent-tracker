@@ -1,5 +1,5 @@
 ---
-name: domneni-tracker
+name: agent-tracker
 description: Move work through building, testing, review and done on the agent tracker, cut work into items for it, and explain its page. Use when setting the tracker up in a project, when a project has .tracker/, when asked to use the tracker, when asked what something on the page means, or when many agents work at once and the owner watches a page.
 ---
 
