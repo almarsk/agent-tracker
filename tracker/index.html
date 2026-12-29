@@ -166,7 +166,7 @@
       c.name.title = [a.name, a.harness].filter(Boolean).join(" · ");
     }
     // what it has in hand, a passed item leaves
-    c.tasks.textContent = a.asks ? "waits for you: " + WHY[a.asks.why] : items.filter((i) => i.stage !== "done" && i.who?.includes(a.name)).map((i) => i.name).join(" · ") || "no task on the board";
+    c.tasks.textContent = a.asks ? "waits for you: " + WHY[a.asks.why] : (a.silent ? "waits not reported · " : "") + (items.filter(i) => i.stage !== "done" && i.who?.includes(a.name)).map((i) => i.name).join(" · ") || "no task on the board");
     c.state.textContent = a.asks ? "waiting for you · " + span(Date.now() - a.asks.at) : a.state + " · " + span((a.state === "running" || a.state === "waiting" ? Date.now() : a.last) - a.since);
     // newest step on top
     const id = (s) => s.at + s.text, from = c.steps.scrollTop, before = c.steps.scrollHeight;
@@ -192,8 +192,11 @@
     spent.set(a.name, seen);
     return Date.now() - Math.max(seen.at, a.last) > 90e3 ? "waiting" : "running";
   }
-  let last = "";
+  let last = "", page = 0;
   function draw(s) {
+    // the page's own code changed: load it again, a reload is nobody's job
+    if (page && s.page !== page) return location.reload();
+    page = s.page;
     $("lost").style.visibility = "hidden";
     const waiting = s.waits || [];
     s = { ...s, agents: s.agents.map((a) => ({ ...a, asks: waiting.find((w) => w.name === a.name) })).map((a) => ({ ...a, state: state(a) })) };

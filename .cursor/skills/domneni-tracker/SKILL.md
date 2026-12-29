@@ -101,6 +101,8 @@ description: Move work through building, testing, review and done on the domneni
 - not set up in this project: "set up" above
 - on the page: an amber card and an amber line under the title, with why
   - tell the owner to answer in that agent's own window
+- "waits not reported" on a card: no hook ever named that agent
+  - it may wait unseen: set up the hooks, see "set up"
 
 ## the page, to guide the owner
 - it only reads, items change through the commands

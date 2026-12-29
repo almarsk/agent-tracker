@@ -62,6 +62,11 @@ function reported(items, list) {
     return { ...i, percent, stage: stage === "planned" && i.who?.some((w) => running.has(w)) ? "building" : stage, who: [...new Set([...(i.who || []), ...words.map((w) => w.who)])], round: backs.length + 1, back: backs.at(-1)?.text };
   });
 }
+// whose waits can be seen at all: a hook has named it. An agent at work that none named may wait unseen
+function named() {
+  if (!existsSync(at("waits/"))) return new Set();
+  return new Set(readdirSync(at("waits/")).filter((f) => f.endsWith(".name")).map((f) => { try { return readFileSync(at("waits/" + f), "utf8"); } catch { return ""; } }));
+}
 function state(from) {
   const list = agents();
   if (!busy && (Date.now() - looked > 10e3 || from !== counted)) {
@@ -71,10 +76,12 @@ function state(from) {
   const exists = existsSync(at("pipeline.json"));
   const p = exists ? JSON.parse(readFileSync(at("pipeline.json"), "utf8")) : { title: "domneni tracker", items: [] };
   // a log on this computer wins, else what was told for this agent
-  const each = list.map(({ told, ...a }) => ({ ...a, used: used.io?.[a.name] || (a.last >= from ? told : undefined) }));
+  const heard = named();
+  // the hook that names it runs just after its first line, so a fresh agent gets a moment
+  const each = list.map(({ told, ...a }) => ({ ...a, silent: a.state === "running" && !heard.has(a.name) && Date.now() - a.since > 10e3, used: used.io?.[a.name] || (a.last >= from ? told : undefined) }));
   const total = { in: 0, out: 0, cached: 0, ...used.total };
   for (const a of each) if (a.used?.told) for (const k of ["in", "out", "cached"]) total[k] += a.used[k];
-  return { ...p, items: reported(p.items, list), updated: exists ? statSync(at("pipeline.json")).mtimeMs : 0, used: total, limits: limits(), agents: each, waits: waits(list) };
+  return { ...p, items: reported(p.items, list), updated: exists ? statSync(at("pipeline.json")).mtimeMs : 0, used: total, limits: limits(), agents: each, waits: waits(list), page: statSync(at("index.html")).mtimeMs };
 }
 
 createServer((req, res) => {
