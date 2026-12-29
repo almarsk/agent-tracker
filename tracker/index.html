@@ -517,7 +517,7 @@
     if (a.state !== "running" || a.used?.told || (a.harness && !a.used)) return a.state;
     const s = spent.get(a.name);
     const used = (a.used?.in || 0) + (a.used?.out || 0);
-    const seen = !s ? { used, at: a.last } : s.used !== used ? { used, at: Date.now() } : s;
+    const seen = !s ? { used, at: Date.now() } : s.used !== used ? { used, at: Date.now() } : s;
     spent.set(a.name, seen);
     return Date.now() - Math.max(seen.at, a.last) > 90e3 ? "waiting" : "running";
   }
@@ -576,7 +576,7 @@
     const most = Math.max(1, ...rounds);
     $("rounds").replaceChildren(...rounds.map((n, k) => { const bar = el("i"); bar.style.height = (n / most) * 20 + "px"; return el("div", "", el("span", "", String(n)), bar, el("small", "", String(k + 1))); }));
     $("stats").replaceChildren(
-      group(["tasks done", lists.done.length + " / " + items.length], ["agents at work", String(working.length)], ["waiting on a test", String(n("waiting"))]),
+      group(["tasks done", lists.done.length + " / " + items.length], ["agents at work", String(busy.length)], ["waiting on a test", String(n("waiting"))]),
       group(["run time", span(ran)], ["time left", left ? "≈ " + span(left) : "–"], ["started at", times.length ? clock(times[0]) : "–"], ["updated at", clock(Math.max(s.updated, ...s.agents.map((a) => a.last)))]),
       group(["tokens in", tokens(s.used?.in), tokens(s.used?.cached) + " cached"], ["tokens out", tokens(s.used?.out)], ["total tokens", tokens((s.used?.in || 0) + (s.used?.out || 0))]));
     // in the order they started, so a new step moves no card
