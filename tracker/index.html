@@ -133,7 +133,11 @@
     $("agents").classList.toggle("picking", lit.length > 0);
     for (const li of $("board").querySelectorAll("li")) { const on = ids.includes(li.dataset.id); li.classList.toggle("picked", on); li.querySelector("button")?.setAttribute("aria-pressed", on); }
     $("board").classList.toggle("picking", ids.length > 0);
-    if (bring && lit.length) lit[0].scrollIntoView({ block: "nearest", inline: "nearest" });
+    // brought into view from either side: an item's first agent, an agent's tasks, one in every column, the first column last
+    if (!bring) return;
+    const show = (el) => el?.scrollIntoView({ block: "nearest", inline: "nearest" });
+    if (item) show(lit[0]);
+    else if (agent) for (const list of [...$("board").querySelectorAll("ul, ol")].reverse()) show(list.querySelector("li.picked"));
   }
   function clickable(li, i) {
     li.className = "can";
