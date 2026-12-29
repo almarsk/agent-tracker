@@ -1,4 +1,4 @@
-# domneni tracker
+# agent tracker
 - a live page of the work, many agents at once
 - it watches, it starts nothing and assigns nothing
 - give an agent this repo's link: https://github.com/almarsk/domneni-tracker

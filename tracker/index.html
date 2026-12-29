@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>domneni tracker</title>
+<title>agent tracker</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Crect width='200' height='200' rx='44' fill='%230d3a1f'/%3E%3Cg fill='none' stroke='%2335ff7a' stroke-width='14' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M106 34C62 30 32 62 34 102C36 144 70 170 108 166C146 162 170 132 166 94C163 64 142 42 116 36'/%3E%3Cpath d='M134 66L112 112L66 134L88 88Z'/%3E%3C/g%3E%3C/svg%3E">
 <style>
   :root { --g: #35ff7a; --mid: #22a857; --line: #0d3a1f; --bad: #ff5d5d; --ask: #ffc53d; color-scheme: dark; }
@@ -85,7 +85,7 @@
 </head>
 <body>
 <main>
-  <header><div><div id="title"><h1>domneni tracker</h1><button type="button" id="asks" aria-live="polite"></button></div><div id="top"><dl id="stats"></dl><figure><figcaption>tasks by round</figcaption><div id="rounds"></div></figure></div><p id="lost" role="status">the server is not running</p></div><div id="side"><button type="button" id="reset">reset</button><b id="all"></b></div></header>
+  <header><div><div id="title"><h1>agent tracker</h1><button type="button" id="asks" aria-live="polite"></button></div><div id="top"><dl id="stats"></dl><figure><figcaption>tasks by round</figcaption><div id="rounds"></div></figure></div><p id="lost" role="status">the server is not running</p></div><div id="side"><button type="button" id="reset">reset</button><b id="all"></b></div></header>
   <div class="bar"><i id="allbar"></i></div>
   <div id="agents" aria-label="Agents"></div>
   <div id="board">
@@ -166,7 +166,7 @@
       c.name.title = [a.name, a.harness].filter(Boolean).join(" · ");
     }
     // what it has in hand, a passed item leaves
-    c.tasks.textContent = a.asks ? "waits for you: " + WHY[a.asks.why] : (a.silent ? "waits not reported · " : "") + (items.filter(i) => i.stage !== "done" && i.who?.includes(a.name)).map((i) => i.name).join(" · ") || "no task on the board");
+    c.tasks.textContent = a.asks ? "waits for you: " + WHY[a.asks.why] : (a.silent ? "waits not reported · " : "") + (items.filter((i) => i.stage !== "done" && i.who?.includes(a.name)).map((i) => i.name).join(" · ") || "no task on the board");
     c.state.textContent = a.asks ? "waiting for you · " + span(Date.now() - a.asks.at) : a.state + " · " + span((a.state === "running" || a.state === "waiting" ? Date.now() : a.last) - a.since);
     // newest step on top
     const id = (s) => s.at + s.text, from = c.steps.scrollTop, before = c.steps.scrollHeight;
@@ -223,7 +223,7 @@
     const late = sum((i) => (i.percent === 100 && (i.at || 0) > Date.now() - 90 * 60e3 ? pts(i) : 0));
     const pace = Math.max(ran / earned, late ? Math.min(ran, 90 * 60e3) / late : 0);
     const left = open && earned >= 5 && ran ? Math.ceil((pace * open * (1 + Math.max(0.3, back))) / 900e3) * 900e3 : 0;
-    document.title = (waiting.length ? "● waits · " : "") + all + "% domneni tracker";
+    document.title = (waiting.length ? "● waits · " : "") + all + "% agent tracker";
     $("all").textContent = all + "%";
     $("allbar").style.width = all + "%";
     const lists = { planned: [], building: [], testing: [], review: [], done: [] };

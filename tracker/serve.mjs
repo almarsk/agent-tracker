@@ -74,7 +74,7 @@ function state(from) {
     counter.postMessage({ agents: list.map(({ name, since, after }) => ({ name, since, after })), from });
   }
   const exists = existsSync(at("pipeline.json"));
-  const p = exists ? JSON.parse(readFileSync(at("pipeline.json"), "utf8")) : { title: "domneni tracker", items: [] };
+  const p = exists ? JSON.parse(readFileSync(at("pipeline.json"), "utf8")) : { title: "agent tracker", items: [] };
   // a log on this computer wins, else what was told for this agent
   const heard = named();
   // the hook that names it runs just after its first line, so a fresh agent gets a moment

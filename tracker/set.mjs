@@ -6,7 +6,7 @@ import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 const at = new URL("pipeline.json", import.meta.url);
 const [what, id, ...a] = process.argv.slice(2);
 if (!["new", "add", "item", "who", "points"].includes(what) || !id) { console.error("usage: set.mjs new TITLE | add ID AREA NAME [TEXT] | item ID PERCENT [NOTE] | who ID AGENT... | points ID N"); process.exit(1); }
-let p = existsSync(at) ? JSON.parse(readFileSync(at, "utf8")) : { title: "domneni tracker", items: [] };
+let p = existsSync(at) ? JSON.parse(readFileSync(at, "utf8")) : { title: "agent tracker", items: [] };
 if (what === "new") {
   // a new round: the old items and the agents' steps go
   p = { title: id, items: [] };

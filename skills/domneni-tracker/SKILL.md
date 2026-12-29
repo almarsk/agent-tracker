@@ -1,9 +1,9 @@
 ---
 name: domneni-tracker
-description: Move work through building, testing, review and done on the domneni tracker, cut work into items for it, and explain its page. Use when setting the tracker up in a project, when a project has .tracker/, when asked to use the tracker, when asked what something on the page means, or when many agents work at once and the owner watches a page.
+description: Move work through building, testing, review and done on the agent tracker, cut work into items for it, and explain its page. Use when setting the tracker up in a project, when a project has .tracker/, when asked to use the tracker, when asked what something on the page means, or when many agents work at once and the owner watches a page.
 ---
 
-# domneni tracker
+# agent tracker
 - a monitoring page, http://localhost:4747
 - it starts nothing and assigns nothing
 - you report, the page derives the board
