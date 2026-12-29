@@ -98,6 +98,9 @@
   :root[data-theme="paper"] { color-scheme: light; --bg: #f6f5f2; --g: #2b59c3; --mid: #6e6b66; --line: #e2ded7; --bad: #c0392b; --ask: #ffd66b; --hi: #1d1d1f; --five: #c46a1b; --five-b: #c46a1b; --week: #8a7a1c; --week-b: #8a7a1c; --text: #1d1d1f; --card: #fff; }
   :root[data-theme="slate"] { --bg: #1b1d22; --g: #7aa2f7; --mid: #8b909a; --line: #2e323a; --bad: #f7768e; --ask: #e0af68; --hi: #e8e9ec; --five: #d19a66; --five-b: #d19a66; --week: #b5a86a; --week-b: #b5a86a; --text: #e8e9ec; --card: #22252b; }
   :root[data-theme="mono"] { --bg: #111; --g: #ededed; --mid: #8a8a8a; --line: #2a2a2a; --bad: #ff6b6b; --ask: #ffc53d; --hi: #ededed; --five: #8f8f8f; --five-b: #aaa; --week: #5c5c5c; --week-b: #8a8a8a; --text: #ededed; --card: #181818; }
+  :root[data-theme="papyrus"] { --bg: #2f2a21; --g: #d9b779; --mid: #a3967c; --line: #463e30; --bad: #d9735a; --ask: #e8c468; --hi: #e9dcbc; --five: #c2814a; --five-b: #d3935b; --week: #8f9460; --week-b: #a7ac77; --text: #e9dcbc; --card: #38322a; }
+  :root[data-theme="ember"] { --bg: #1d1a19; --g: #e08a5f; --mid: #978b86; --line: #352e2b; --bad: #ef6a6a; --ask: #e9b35c; --hi: #ece4df; --five: #c9a15a; --five-b: #c9a15a; --week: #8c7f9c; --week-b: #a898ba; --text: #ece4df; --card: #262120; }
+  :root[data-theme="sea"] { --bg: #132226; --g: #5cc2b4; --mid: #7f9a9d; --line: #213a40; --bad: #e8788a; --ask: #e6c172; --hi: #dbeaea; --five: #c99a6b; --five-b: #c99a6b; --week: #9aa86c; --week-b: #9aa86c; --text: #dbeaea; --card: #182b30; }
   :root[data-theme] body { color: var(--text); font-family: Inter, system-ui, -apple-system, "Segoe UI", Cantarell, sans-serif; }
   :root[data-theme] * { box-shadow: none; text-shadow: none; }
   :root[data-theme] :is(article, #reset, #theme) { border-radius: 10px; background-color: var(--card); }
@@ -116,7 +119,7 @@
 <body>
 <main>
   <header>
-    <div id="title"><h1>agent tracker</h1><button type="button" id="asks" aria-live="polite"></button><label id="theme-pick">theme <select id="theme"><option value="">matrix</option><option value="paper">paper</option><option value="slate">slate</option><option value="mono">mono</option></select></label><button type="button" id="reset">reset</button></div>
+    <div id="title"><h1>agent tracker</h1><button type="button" id="asks" aria-live="polite"></button><label id="theme-pick"><select id="theme" aria-label="theme"><option value="">matrix</option><option value="paper">paper</option><option value="slate">slate</option><option value="mono">mono</option><option value="papyrus">papyrus</option><option value="ember">ember</option><option value="sea">sea</option></select></label><button type="button" id="reset">reset</button></div>
     <div id="meters">
       <div class="main" id="m-all"><span>progress</span><div class="bar"><i></i></div><b>–</b><small></small></div>
       <div id="m-five"><span>5-hour limit</span><div class="bar"><i></i></div><b>–</b><small></small></div>
