@@ -1,0 +1,10 @@
+{
+  "hooks": {
+    "Notification": [{ "matcher": "ToolPermission", "hooks": [{ "type": "command", "command": "node \"$GEMINI_PROJECT_DIR\"/.tracker/waits.mjs permission gemini", "timeout": 5000 }] }],
+    "BeforeTool": [{ "matcher": "ask_user", "hooks": [{ "type": "command", "command": "node \"$GEMINI_PROJECT_DIR\"/.tracker/waits.mjs permission gemini", "timeout": 5000 }] }],
+    "AfterTool": [{ "matcher": ".*", "hooks": [{ "type": "command", "command": "node \"$GEMINI_PROJECT_DIR\"/.tracker/waits.mjs resume gemini", "timeout": 5000 }] }],
+    "BeforeAgent": [{ "hooks": [{ "type": "command", "command": "node \"$GEMINI_PROJECT_DIR\"/.tracker/waits.mjs resume gemini", "timeout": 5000 }] }],
+    "AfterAgent": [{ "hooks": [{ "type": "command", "command": "node \"$GEMINI_PROJECT_DIR\"/.tracker/waits.mjs turn gemini", "timeout": 5000 }] }],
+    "SessionEnd": [{ "hooks": [{ "type": "command", "command": "node \"$GEMINI_PROJECT_DIR\"/.tracker/waits.mjs gone gemini", "timeout": 5000 }] }]
+  }
+}

@@ -6,7 +6,7 @@
 <title>domneni tracker</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Crect width='200' height='200' rx='44' fill='%230d3a1f'/%3E%3Cg fill='none' stroke='%2335ff7a' stroke-width='14' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M106 34C62 30 32 62 34 102C36 144 70 170 108 166C146 162 170 132 166 94C163 64 142 42 116 36'/%3E%3Cpath d='M134 66L112 112L66 134L88 88Z'/%3E%3C/g%3E%3C/svg%3E">
 <style>
-  :root { --g: #35ff7a; --mid: #22a857; --line: #0d3a1f; --bad: #ff5d5d; color-scheme: dark; }
+  :root { --g: #35ff7a; --mid: #22a857; --line: #0d3a1f; --bad: #ff5d5d; --ask: #ffc53d; color-scheme: dark; }
   * { box-sizing: border-box; }
   body { margin: 0; background: #000; color: var(--g); font: 14px/1.5 ui-monospace, "JetBrains Mono", Menlo, Consolas, monospace; }
   main { height: 100dvh; padding: 20px 24px; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 2fr) minmax(0, 3fr); gap: 16px; }
@@ -27,6 +27,14 @@
   #rounds small { color: var(--mid); border-top: 1px solid var(--line); width: 100%; text-align: center; }
   figure { margin: 0; } figcaption { color: var(--mid); font-size: 13px; }
   #lost { color: var(--bad); visibility: hidden; }
+  /* its line is always there, so a wait moves nothing */
+  #title { display: flex; align-items: center; gap: 2ch; height: 28px; }
+  h1 { white-space: nowrap; }
+  header > div:first-child { flex: 1; min-width: 0; }
+  #asks { font: inherit; font-weight: 700; line-height: 28px; height: 28px; min-width: 0; padding: 0 10px; border: 0; background: var(--ask); color: #000; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; visibility: hidden; cursor: pointer; }
+  article.asks { border-color: var(--ask); box-shadow: 0 0 0 2px var(--ask) inset, 0 0 18px rgba(255, 197, 61, .35) inset; }
+  article.asks h3, article.asks h3 small { color: var(--ask); }
+  article.asks > p { background: var(--ask); color: #000; font-weight: 700; padding: 6px 8px; margin-bottom: 4px; }
   #all { font-size: 64px; line-height: .9; font-variant-numeric: tabular-nums; text-shadow: 0 0 24px rgba(53, 255, 122, .45); }
   .bar { height: 4px; background: var(--line); overflow: hidden; }
   .bar i { display: block; height: 100%; background: var(--g); box-shadow: 0 0 8px var(--g); transition: width .8s; }
@@ -71,13 +79,13 @@
   #side { align-self: stretch; display: flex; flex-direction: column; justify-content: space-between; align-items: end; gap: 8px; }
   #reset { font: inherit; line-height: 1; padding: 4px 10px; color: var(--g); background: none; border: 1px solid var(--line); cursor: pointer; }
   #reset:hover { border-color: var(--g); }
-  @media (max-width: 800px) { header { gap: 8px; } #side { justify-content: start; } #all { font-size: 36px; } #stats { display: grid; grid-template-columns: 1fr 1fr; } #stats > div { padding: 0; border: 0; min-width: 0; } main { height: auto; padding: 16px; grid-template-rows: none; } #agents { grid-auto-flow: row; grid-auto-columns: auto; } article { max-height: 260px; } #board { grid-template-columns: 1fr; } ul { overflow: visible; } }
+  @media (max-width: 800px) { header { gap: 8px; } #side { justify-content: start; } #all { font-size: 36px; } #stats { display: grid; grid-template-columns: 1fr; } #stats > div { padding: 0; border: 0; min-width: 0; } main { height: auto; padding: 16px; grid-template-rows: none; } #title { display: block; height: 66px; } #asks { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; text-align: left; width: 100%; height: 40px; line-height: 20px; } #agents { grid-auto-flow: row; grid-auto-columns: auto; } article { max-height: 260px; } #board { grid-template-columns: 1fr; } ul { overflow: visible; } }
   @media (prefers-reduced-motion: reduce) { .bar i { transition: none; } .running ol li:first-child span::after { animation: none; } }
 </style>
 </head>
 <body>
 <main>
-  <header><div><h1>domneni tracker</h1><div id="top"><dl id="stats"></dl><figure><figcaption>tasks by round</figcaption><div id="rounds"></div></figure></div><p id="lost" role="status">the server is not running</p></div><div id="side"><button type="button" id="reset">reset</button><b id="all"></b></div></header>
+  <header><div><div id="title"><h1>domneni tracker</h1><button type="button" id="asks" aria-live="polite"></button></div><div id="top"><dl id="stats"></dl><figure><figcaption>tasks by round</figcaption><div id="rounds"></div></figure></div><p id="lost" role="status">the server is not running</p></div><div id="side"><button type="button" id="reset">reset</button><b id="all"></b></div></header>
   <div class="bar"><i id="allbar"></i></div>
   <div id="agents" aria-label="Agents"></div>
   <div id="board">
@@ -131,6 +139,16 @@
   // one column of the header: what belongs together, a line each
   const group = (...rows) => el("div", "", el("dl", "", ...rows.flatMap(([label, value, note]) => [el("dt", "", label), el("dd", "", value), el("dd", "", note || "")])));
   const cards = new Map();
+  const WHY = { permission: "needs your permission", question: "asks you a question", plan: "wants its plan approved", form: "an add-on asks you for input", turn: "finished its turn, write to it", stopped: "was interrupted, write to it", error: "stopped on an error" };
+  // the line under the title: every wait, also of one no card belongs to; a click goes to the card
+  let asking = "";
+  function asks(list) {
+    const b = $("asks");
+    b.style.visibility = list.length ? "visible" : "hidden";
+    b.textContent = b.title = list.length ? "waits for you — " + list.map((w) => (w.name || "an unnamed " + w.harness + " agent") + ": " + WHY[w.why]).join(" · ") : "";
+    asking = list.find((w) => cards.get(w.name)?.box.isConnected)?.name || "";
+  }
+  $("asks").onclick = () => cards.get(asking)?.box.scrollIntoView({ block: "nearest", inline: "nearest" });
   function agent(a, items) {
     let c = cards.get(a.name);
     if (!c) {
@@ -140,7 +158,7 @@
       c.box.onclick = () => { if (getSelection().toString()) return; picked = picked === "agent:" + a.name ? "" : "agent:" + a.name; pick(true); };
       cards.set(a.name, c);
     }
-    c.box.className = a.state;
+    c.box.className = a.asks ? "asks" : a.state;
     c.used.textContent = a.used || !a.harness ? inOut(a.used) : "";
     if (c.harness !== a.harness) {
       c.harness = a.harness;
@@ -148,8 +166,8 @@
       c.name.title = [a.name, a.harness].filter(Boolean).join(" · ");
     }
     // what it has in hand, a passed item leaves
-    c.tasks.textContent = items.filter((i) => i.stage !== "done" && i.who?.includes(a.name)).map((i) => i.name).join(" · ") || "no task on the board";
-    c.state.textContent = a.state + " · " + span((a.state === "running" || a.state === "waiting" ? Date.now() : a.last) - a.since);
+    c.tasks.textContent = a.asks ? "waits for you: " + WHY[a.asks.why] : items.filter((i) => i.stage !== "done" && i.who?.includes(a.name)).map((i) => i.name).join(" · ") || "no task on the board";
+    c.state.textContent = a.asks ? "waiting for you · " + span(Date.now() - a.asks.at) : a.state + " · " + span((a.state === "running" || a.state === "waiting" ? Date.now() : a.last) - a.since);
     // newest step on top
     const id = (s) => s.at + s.text, from = c.steps.scrollTop, before = c.steps.scrollHeight;
     if ([...c.seen].some((k) => !a.steps.some((s) => id(s) === k))) { c.seen.clear(); c.steps.replaceChildren(); }
@@ -165,6 +183,7 @@
   // an agent that spends no tokens for a while waits: for a build, a test, its turn
   const spent = new Map();
   function state(a) {
+    if (a.asks && !["done", "failed"].includes(a.state)) return "asks";
     // counts told now and then say nothing about this minute
     if (a.state !== "running" || a.used?.told || (a.harness && !a.used)) return a.state;
     const s = spent.get(a.name);
@@ -176,7 +195,8 @@
   let last = "";
   function draw(s) {
     $("lost").style.visibility = "hidden";
-    s = { ...s, agents: s.agents.map((a) => ({ ...a, state: state(a) })) };
+    const waiting = s.waits || [];
+    s = { ...s, agents: s.agents.map((a) => ({ ...a, asks: waiting.find((w) => w.name === a.name) })).map((a) => ({ ...a, state: state(a) })) };
     const now = JSON.stringify(s) + Math.floor(Date.now() / 60000);
     if (now === last) return;
     last = now;
@@ -200,7 +220,7 @@
     const late = sum((i) => (i.percent === 100 && (i.at || 0) > Date.now() - 90 * 60e3 ? pts(i) : 0));
     const pace = Math.max(ran / earned, late ? Math.min(ran, 90 * 60e3) / late : 0);
     const left = open && earned >= 5 && ran ? Math.ceil((pace * open * (1 + Math.max(0.3, back))) / 900e3) * 900e3 : 0;
-    document.title = all + "% domneni tracker";
+    document.title = (waiting.length ? "● waits · " : "") + all + "% domneni tracker";
     $("all").textContent = all + "%";
     $("allbar").style.width = all + "%";
     const lists = { planned: [], building: [], testing: [], review: [], done: [] };
@@ -233,6 +253,7 @@
     agents(s.agents.filter((a) => !["done", "failed"].includes(a.state)).sort((a, b) => a.since - b.since), items);
     if (focused) $("board").querySelector(`[data-id="${focused}"] button`)?.focus({ preventScroll: true });
     board = items;
+    asks(waiting);
     const still = picked.startsWith("item:")
       ? [...lists.building, ...lists.testing, ...lists.review].some((li) => li.dataset.id === picked.slice(5))
       : picked.startsWith("agent:") && s.agents.some((a) => a.name === picked.slice(6) && !["done", "failed"].includes(a.state));

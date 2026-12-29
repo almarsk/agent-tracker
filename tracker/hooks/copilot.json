@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "hooks": {
+    "notification": [
+      { "type": "command", "matcher": "permission_prompt", "command": "node .tracker/waits.mjs permission copilot || true" },
+      { "type": "command", "matcher": "elicitation_dialog", "command": "node .tracker/waits.mjs form copilot || true" }
+    ],
+    "preToolUse": [{ "type": "command", "matcher": "ask_user", "command": "node .tracker/waits.mjs question copilot || true", "timeoutSec": 5 }],
+    "postToolUse": [{ "type": "command", "command": "node .tracker/waits.mjs resume copilot || true", "timeoutSec": 5 }],
+    "userPromptSubmitted": [{ "type": "command", "command": "node .tracker/waits.mjs resume copilot || true", "timeoutSec": 5 }],
+    "agentStop": [{ "type": "command", "command": "node .tracker/waits.mjs turn copilot || true", "timeoutSec": 5 }],
+    "sessionEnd": [{ "type": "command", "command": "node .tracker/waits.mjs gone copilot || true", "timeoutSec": 5 }]
+  }
+}

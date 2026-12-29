@@ -75,6 +75,12 @@ description: Move work through building, testing, review and done on the domneni
   - whole numbers, IN includes the cached ones
   - none told: the card shows no counts
 
+## waits for you
+- the harness's hooks say it, never you: nothing to write
+- not set up in this project: the README's "waits for you", settings in `.tracker/hooks/`
+- on the page: an amber card and an amber line under the title, with why
+  - tell the owner to answer in that agent's own window
+
 ## the page, to guide the owner
 - it only reads, items change through the commands
 - top: percent done, weighed by points

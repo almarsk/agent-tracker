@@ -1,0 +1,11 @@
+{
+  "hooks": {
+    "PermissionRequest": [{ "hooks": [{ "type": "command", "command": "node \"$(git rev-parse --show-toplevel)/.tracker/waits.mjs\" permission codex", "async": true }] }],
+    "Stop": [{ "hooks": [{ "type": "command", "command": "node \"$(git rev-parse --show-toplevel)/.tracker/waits.mjs\" turn codex", "async": true }] }],
+    "Interrupt": [{ "hooks": [{ "type": "command", "command": "node \"$(git rev-parse --show-toplevel)/.tracker/waits.mjs\" stopped codex", "async": true, "timeout": 3 }] }],
+    "PostToolUse": [{ "hooks": [{ "type": "command", "command": "node \"$(git rev-parse --show-toplevel)/.tracker/waits.mjs\" resume codex", "async": true }] }],
+    "UserPromptSubmit": [{ "hooks": [{ "type": "command", "command": "node \"$(git rev-parse --show-toplevel)/.tracker/waits.mjs\" resume codex", "async": true }] }],
+    "SubagentStop": [{ "hooks": [{ "type": "command", "command": "node \"$(git rev-parse --show-toplevel)/.tracker/waits.mjs\" gone codex", "async": true }] }],
+    "SessionEnd": [{ "hooks": [{ "type": "command", "command": "node \"$(git rev-parse --show-toplevel)/.tracker/waits.mjs\" gone codex", "timeout": 1 }] }]
+  }
+}

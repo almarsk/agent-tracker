@@ -1,0 +1,16 @@
+{
+  "hooks": {
+    "PermissionRequest": [{ "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR\"/.tracker/waits.mjs permission claude-code", "async": true }] }],
+    "PreToolUse": [{ "matcher": "AskUserQuestion|ExitPlanMode", "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR\"/.tracker/waits.mjs permission claude-code", "async": true }] }],
+    "Elicitation": [{ "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR\"/.tracker/waits.mjs form claude-code", "async": true }] }],
+    "ElicitationResult": [{ "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR\"/.tracker/waits.mjs resume claude-code", "async": true }] }],
+    "Stop": [{ "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR\"/.tracker/waits.mjs turn claude-code", "async": true }] }],
+    "StopFailure": [{ "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR\"/.tracker/waits.mjs error claude-code", "async": true }] }],
+    "Interrupt": [{ "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR\"/.tracker/waits.mjs stopped claude-code" }] }],
+    "PostToolUse": [{ "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR\"/.tracker/waits.mjs resume claude-code", "async": true }] }],
+    "PostToolUseFailure": [{ "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR\"/.tracker/waits.mjs resume claude-code", "async": true }] }],
+    "UserPromptSubmit": [{ "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR\"/.tracker/waits.mjs resume claude-code", "async": true }] }],
+    "SubagentStop": [{ "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR\"/.tracker/waits.mjs gone claude-code", "async": true }] }],
+    "SessionEnd": [{ "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR\"/.tracker/waits.mjs gone claude-code" }] }]
+  }
+}

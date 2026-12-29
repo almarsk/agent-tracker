@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "hooks": {
+    "stop": [{ "command": "node .tracker/waits.mjs turn cursor" }],
+    "beforeSubmitPrompt": [{ "command": "node .tracker/waits.mjs resume cursor" }],
+    "postToolUse": [{ "command": "node .tracker/waits.mjs resume cursor" }],
+    "sessionEnd": [{ "command": "node .tracker/waits.mjs gone cursor" }]
+  }
+}

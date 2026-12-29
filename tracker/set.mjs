@@ -10,7 +10,7 @@ let p = existsSync(at) ? JSON.parse(readFileSync(at, "utf8")) : { title: "domnen
 if (what === "new") {
   // a new round: the old items and the agents' steps go
   p = { title: id, items: [] };
-  rmSync(new URL("agents/", import.meta.url), { recursive: true, force: true });
+  for (const dir of ["agents/", "waits/"]) rmSync(new URL(dir, import.meta.url), { recursive: true, force: true });
 } else if (what !== "add") {
   const i = p.items.find((i) => i.id === id);
   if (!i) throw new Error("no item " + id);

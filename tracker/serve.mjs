@@ -22,6 +22,24 @@ function agents() {
     return { name, state: last.state, since: steps[ended + 1].at, after, last: last.at, harness: launch.findLast((l) => l.harness)?.harness, told: launch.findLast((l) => l.used)?.used, steps };
   }).filter(Boolean).sort((a, b) => (a.state !== "running") - (b.state !== "running") || b.last - a.last);
 }
+// who waits for the owner, from waits.mjs; a step told after it means the agent went on
+function waits(list) {
+  if (!existsSync(at("waits/"))) return [];
+  const by = new Map();
+  for (const f of readdirSync(at("waits/")).filter((f) => f.endsWith(".json"))) {
+    let w, name = null;
+    try { w = JSON.parse(readFileSync(at("waits/" + f), "utf8")); } catch { continue; }
+    try { name = readFileSync(at(`waits/${f.slice(0, -5)}.name`), "utf8"); } catch {}
+    const a = name && list.find((a) => a.name === name);
+    // a session nobody ended properly is forgotten after half a day
+    if (Date.now() - w.at > 12 * 3600e3 || (a && a.last > w.at)) continue;
+    // a finished agent's last turn is not a wait
+    if (a && a.state !== "running" && (w.why === "turn" || w.why === "stopped")) continue;
+    const key = name || f;
+    if (!(by.get(key)?.at > w.at)) by.set(key, { name, harness: w.harness, why: w.why, at: w.at });
+  }
+  return [...by.values()].sort((x, y) => x.at - y.at);
+}
 // the logs are big, one look every ten seconds is enough
 let used = { by: {}, all: 0 }, looked = 0, counted = 0, busy = false;
 const counter = new Worker(new URL("usage-worker.mjs", import.meta.url));
@@ -56,7 +74,7 @@ function state(from) {
   const each = list.map(({ told, ...a }) => ({ ...a, used: used.io?.[a.name] || (a.last >= from ? told : undefined) }));
   const total = { in: 0, out: 0, cached: 0, ...used.total };
   for (const a of each) if (a.used?.told) for (const k of ["in", "out", "cached"]) total[k] += a.used[k];
-  return { ...p, items: reported(p.items, list), updated: exists ? statSync(at("pipeline.json")).mtimeMs : 0, used: total, limits: limits(), agents: each };
+  return { ...p, items: reported(p.items, list), updated: exists ? statSync(at("pipeline.json")).mtimeMs : 0, used: total, limits: limits(), agents: each, waits: waits(list) };
 }
 
 createServer((req, res) => {
