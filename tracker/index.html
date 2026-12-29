@@ -5,7 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>agent tracker</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Crect width='200' height='200' rx='44' fill='%230d3a1f'/%3E%3Cg fill='none' stroke='%2335ff7a' stroke-width='14' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M106 34C62 30 32 62 34 102C36 144 70 170 108 166C146 162 170 132 166 94C163 64 142 42 116 36'/%3E%3Cpath d='M134 66L112 112L66 134L88 88Z'/%3E%3C/g%3E%3C/svg%3E">
-<script>if (localStorage.getItem("theme")) document.documentElement.dataset.theme = localStorage.getItem("theme");</script>
+<script>if (localStorage.getItem("theme")) document.documentElement.dataset.theme = localStorage.getItem("theme");
+  const dark = matchMedia("(prefers-color-scheme: dark)");
+  const paint = () => { const m = localStorage.getItem("mode") || "system"; document.documentElement.dataset.mode = m === "system" ? (dark.matches ? "dark" : "light") : m; };
+  dark.addEventListener("change", paint);
+  paint();</script>
 <style>
   :root { --g: #35ff7a; --mid: #22a857; --line: #0d3a1f; --bad: #ff5d5d; --ask: #ffc53d; color-scheme: dark; }
   * { box-sizing: border-box; }
@@ -325,12 +329,77 @@
     :root:is([data-theme="scoreboard"], [data-theme="teletext"]) h1 { padding-inline: 0; letter-spacing: 0; font-size: 13px; background: none; }
     :root[data-theme="teletext"] h1::before { content: none; }
   }
+  /* the toggle left of the dropdown */
+  #mode { margin-left: auto; display: flex; }
+  #mode button { height: 24px; width: 28px; padding: 0; font: 13px/1 system-ui, sans-serif; color: var(--mid); background: var(--bg); border: 1px solid var(--line); cursor: pointer; }
+  #mode button + button { border-left: 0; }
+  #mode button:first-child { border-radius: 6px 0 0 6px; } #mode button:last-child { border-radius: 0 6px 6px 0; }
+  #mode button[aria-pressed="true"] { background: var(--g); color: var(--bg); }
+  #theme-pick { margin-left: 0; }
+  @media (max-width: 800px) {
+    #title { grid-template-columns: minmax(0, 1fr) auto auto auto; gap: 0 1ch; }
+    #mode { grid-area: 1 / 2; } #theme-pick { grid-area: 1 / 3; } #reset { grid-area: 1 / 4; } #asks { grid-area: 2 / 1 / 3 / -1; }
+    #mode button { width: 24px; } #theme, #reset { padding: 0 4px; } #theme { max-width: 11ch; }
+  }
+  /* every theme by day; the dark values above are its night */
+  :root:not([data-theme])[data-mode="light"] { color-scheme: light; --bg: #f4faf5; --g: #0b6b2e; --mid: #4d7359; --line: #c9e0cf; --bad: #c22f2f; --ask: #ffc53d; --on-ask: #111; --hi: #04451b; --five: #a4601f; --five-b: #8d5018; --week: #867714; --week-b: #6f620f; }
+  :root[data-theme="mono"][data-mode="light"] { color-scheme: light; --bg: #fafafa; --card: #fff; --text: #1b1b1b; --hi: #1b1b1b; --g: #1b1b1b; --mid: #6b6b6b; --line: #e0e0e0; --bad: #c62f2f; --ask: #ffc53d; --on-ask: #111; --five: #7a7a7a; --five-b: #7a7a7a; --week: #a8a8a8; --week-b: #a8a8a8; }
+  :root[data-theme="papyrus"][data-mode="light"] { color-scheme: light; --bg: #efe5cc; --card: #f7efda; --text: #3a2f1c; --hi: #3a2f1c; --g: #8a6420; --mid: #7d6e4e; --line: #dccfae; --bad: #a63f27; --ask: #e8b93c; --on-ask: #2a2110; --five: #a85f24; --five-b: #a85f24; --week: #66702f; --week-b: #66702f; }
+  :root[data-theme="blueprint"][data-mode="light"] { color-scheme: light; --bg: #e9f0f8; --card: #e9f0f8; --text: #14335a; --hi: #14335a; --g: #1d4a82; --mid: #4f6d94; --line: #b7cbe2; --bad: #b8402f; --ask: #e9bd4a; --on-ask: #14335a; --five: #8a6a14; --five-b: #8a6a14; --week: #1f7480; --week-b: #1f7480; }
+  :root[data-theme="blueprint"][data-mode="light"] body { background-image: repeating-linear-gradient(0deg, transparent 0 23px, rgba(29,74,130,.09) 23px 24px); }
+  :root[data-theme="blueprint"][data-mode="light"] main { background: repeating-linear-gradient(90deg, transparent 0 23px, rgba(29,74,130,.09) 23px 24px); }
+  :root[data-theme="departures"][data-mode="light"] { color-scheme: light; --bg: #e8e6e0; --card: #fbfaf6; --text: #1a1b1d; --hi: #1a1b1d; --g: #1a1b1d; --mid: #66696f; --line: #cfccc3; --bad: #c23b28; --ask: #f08c1a; --on-ask: #111; --five: #1f6fa8; --five-b: #1f6fa8; --week: #5f4bb0; --week-b: #5f4bb0; }
+  :root[data-theme="departures"][data-mode="light"] h1 { background: #f2c314; color: #111; }
+  :root[data-theme="departures"][data-mode="light"] h2 { border-bottom-color: #d9a90a; }
+  :root[data-theme="departures"][data-mode="light"] article.running { border-top-color: #d9a90a; }
+  :root[data-theme="metro"][data-mode="light"] { color-scheme: light; --bg: #fdfdfb; --card: #fff; --text: #14213d; --hi: #14213d; --g: #0065bd; --mid: #66708a; --line: #dde1ea; --bad: #d6001c; --ask: #ffcd00; --on-ask: #14213d; --five: #b9590c; --five-b: #b9590c; --week: #00875a; --week-b: #00875a; }
+  :root[data-theme="broadsheet"][data-mode="light"] { color-scheme: light; --bg: #f3efe6; --card: #f3efe6; --text: #1a1a18; --hi: #1a1a18; --g: #1a1a18; --mid: #66625a; --line: #c9c3b4; --bad: #9e1b14; --ask: #f2cf3f; --on-ask: #1a1a18; --five: #6f6a60; --five-b: #6f6a60; --week: #8f8a7d; --week-b: #8f8a7d; }
+  :root[data-theme="desktop"][data-mode="light"] { color-scheme: light; --bg: #fff; --card: #fff; --text: #000; --hi: #000; --g: #000; --mid: #4d4d4d; --line: #000; --bad: #000; --ask: #000; --on-ask: #fff; --five: #000; --five-b: #000; --week: #000; --week-b: #000; }
+  :root[data-theme="desktop"][data-mode="light"] body { background-image: radial-gradient(#000 .6px, transparent .7px); }
+  :root[data-theme="desktop"][data-mode="light"] :is(#title, h2) { background: repeating-linear-gradient(#000 0 1px, transparent 1px 3px) var(--bg); }
+  :root[data-theme="desktop"][data-mode="light"] :is(#board section, article) { box-shadow: 2px 2px 0 #000; }
+  :root[data-theme="teletext"][data-mode="light"] { color-scheme: light; --bg: #f4f4f0; --card: #fff; --text: #101216; --hi: #101216; --g: #146c78; --mid: #5d626c; --line: #d6d6d0; --bad: #b32f2b; --ask: #e3c21c; --on-ask: #101216; --five: #8a7408; --five-b: #8a7408; --week: #2c7a2c; --week-b: #2c7a2c; }
+  :root[data-theme="teletext"][data-mode="light"] h1 { background: #24408f; color: #fff; }
+  :root[data-theme="teletext"][data-mode="light"] h1::before { color: #ffd83a; }
+  :root[data-theme="teletext"][data-mode="light"] #board section:nth-child(1) { --band: #c3c8d1; }
+  :root[data-theme="teletext"][data-mode="light"] #board section:nth-child(2) { --band: #f0d54a; }
+  :root[data-theme="teletext"][data-mode="light"] #board section:nth-child(3) { --band: #e3a6da; }
+  :root[data-theme="teletext"][data-mode="light"] #board section:nth-child(4) { --band: #86dbe4; }
+  :root[data-theme="teletext"][data-mode="light"] #board section:nth-child(5) { --band: #9bd99b; }
+  :root[data-theme="teletext"][data-mode="light"] h2 { color: #101216; }
+  :root[data-theme="teletext"][data-mode="light"] dd { color: var(--text); }
+  :root[data-theme="teletext"][data-mode="light"] dd + dd { color: var(--mid); }
+  :root[data-theme="scoreboard"][data-mode="light"] { color-scheme: light; --bg: #e7e9da; --card: #f4f5ea; --text: #16271d; --hi: #16271d; --g: #1f4a33; --mid: #566654; --line: #b9c2a8; --bad: #b23c24; --ask: #e0b332; --on-ask: #16271d; --five: #9a5c16; --five-b: #9a5c16; --week: #35704f; --week-b: #35704f; }
+  :root[data-theme="scoreboard"][data-mode="light"] :is(#meters b, dd:not(dd + dd), .top b, h2 span + span) { background: #17241d; color: #f0efdc; }
+  :root[data-theme="scoreboard"][data-mode="light"] #m-five b { color: #f0b976; }
+  :root[data-theme="scoreboard"][data-mode="light"] #m-week b { color: #a9d3b8; }
+  :root[data-theme="chalkboard"][data-mode="light"] { color-scheme: light; --bg: #f6f6f2; --card: #fdfdfb; --text: #2b3330; --hi: #2b3330; --g: #2b3330; --mid: #6c766f; --line: #cfd5cf; --bad: #b4432f; --ask: #e6c84e; --on-ask: #2b3330; --five: #a25a2c; --five-b: #a25a2c; --week: #2f6f86; --week-b: #2f6f86; }
+  :root[data-theme="chalkboard"][data-mode="light"] main { border-color: #b08a5e; }
+  :root[data-theme="chalkboard"][data-mode="light"] h2 { color: #7a6410; }
+  :root[data-theme="wayfinding"][data-mode="light"] { color-scheme: light; --bg: #e9e9e6; --card: #fff; --text: #111; --hi: #111; --g: #111; --mid: #5c5c58; --line: #cfcfca; --bad: #c8102e; --ask: #ff7a00; --on-ask: #111; --five: #0057a8; --five-b: #0057a8; --week: #007a53; --week-b: #007a53; }
+  :root[data-theme="wayfinding"][data-mode="light"] header { background: #ffcc00; border-top: 0; --mid: #3d3300; --line: #c9a100; }
+  :root[data-theme="wayfinding"][data-mode="light"] h1 { background: #111; color: #ffcc00; }
+  :root[data-theme="wayfinding"][data-mode="light"] h2 { background: #111; color: #fff; border-bottom: 0; }
+  :root[data-theme="wayfinding"][data-mode="light"] #board section h2 span:first-child::after { color: #ffcc00; }
+  :root[data-theme="wayfinding"][data-mode="light"] article.running { border-left-color: #ffcc00; }
+  :root[data-theme="wayfinding"][data-mode="light"] #meters .bar { background: rgba(0,0,0,.14); }
+  :root[data-theme="scoreboard"] #meters b { padding: 0 2px; }
+  /* on a phone the name has its own line, the controls the next */
+  @media (max-width: 800px) {
+    #title, :root[data-theme] #title { grid-template-rows: 26px 26px 40px; gap: 4px 1ch; height: 100px; justify-content: stretch; }
+    h1, :root[data-theme] h1 { grid-area: 1 / 1 / 2 / -1; justify-self: start; }
+    #mode { grid-area: 2 / 1; margin: 0; justify-self: start; } #theme-pick { grid-area: 2 / 3; } #reset { grid-area: 2 / 4; }
+    #asks, :root[data-theme] #title #asks { grid-area: 3 / 1 / 4 / -1; max-width: none; }
+    #lost { top: 20px; right: 16px; }
+    #mode button { width: 34px; } #theme { max-width: none; } #theme, #reset { padding: 0 10px; }
+  }
+  @media (max-width: 800px) { :root[data-theme="desktop"][data-mode] #title { background: none; } }
 </style>
 </head>
 <body>
 <main>
   <header>
-    <div id="title"><h1>agent tracker</h1><button type="button" id="asks" aria-live="polite"></button><label id="theme-pick"><select id="theme" aria-label="theme"><option value="">matrix</option><option value="mono">mono</option><option value="papyrus">papyrus</option><option value="blueprint">blueprint</option><option value="departures">departures</option><option value="metro">metro</option><option value="broadsheet">broadsheet</option><option value="desktop">desktop</option><option value="teletext">teletext</option><option value="scoreboard">scoreboard</option><option value="chalkboard">chalkboard</option><option value="wayfinding">wayfinding</option></select></label><button type="button" id="reset">reset</button></div>
+    <div id="title"><h1>agent tracker</h1><button type="button" id="asks" aria-live="polite"></button><div id="mode" role="group" aria-label="light or dark"><button type="button" data-mode="light" aria-label="light" title="light">☀</button><button type="button" data-mode="dark" aria-label="dark" title="dark">☾</button><button type="button" data-mode="system" aria-label="system" title="system">◐</button></div><label id="theme-pick"><select id="theme" aria-label="theme"><option value="">matrix</option><option value="mono">mono</option><option value="papyrus">papyrus</option><option value="blueprint">blueprint</option><option value="departures">departures</option><option value="metro">metro</option><option value="broadsheet">broadsheet</option><option value="desktop">desktop</option><option value="teletext">teletext</option><option value="scoreboard">scoreboard</option><option value="chalkboard">chalkboard</option><option value="wayfinding">wayfinding</option></select></label><button type="button" id="reset">reset</button></div>
     <div id="meters">
       <div class="main" id="m-all"><span>progress</span><div class="bar"><i></i></div><b>–</b><small></small></div>
       <div id="m-five"><span>5-hour limit</span><div class="bar"><i></i></div><b>–</b><small></small></div>
@@ -524,6 +593,9 @@
     if (!still) picked = "";
     pick(false);
   }
+  const chosen = () => { for (const b of $("mode").children) b.setAttribute("aria-pressed", b.dataset.mode === (localStorage.getItem("mode") || "system")); };
+  $("mode").onclick = (e) => { const m = e.target.dataset.mode; if (!m) return; localStorage.setItem("mode", m); paint(); chosen(); };
+  chosen();
   $("theme").value = localStorage.getItem("theme") || "";
   if (!$("theme").selectedOptions.length) { $("theme").value = ""; localStorage.removeItem("theme"); delete document.documentElement.dataset.theme; }
   $("theme").onchange = (e) => { const v = e.target.value; localStorage.setItem("theme", v); if (v) document.documentElement.dataset.theme = v; else delete document.documentElement.dataset.theme; };
