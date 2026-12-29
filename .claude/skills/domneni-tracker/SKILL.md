@@ -1,6 +1,6 @@
 ---
 name: domneni-tracker
-description: Move work through building, testing, review and done on the domneni tracker, cut work into items for it, and explain its page. Use when a project has .tracker/, when asked to use the tracker, when asked what something on the page means, or when many agents work at once and the owner watches a page.
+description: Move work through building, testing, review and done on the domneni tracker, cut work into items for it, and explain its page. Use when setting the tracker up in a project, when a project has .tracker/, when asked to use the tracker, when asked what something on the page means, or when many agents work at once and the owner watches a page.
 ---
 
 # domneni tracker
@@ -8,6 +8,27 @@ description: Move work through building, testing, review and done on the domneni
 - it starts nothing and assigns nothing
 - you report, the page derives the board
 - the commands live in the project's `.tracker/`
+
+## set up, in this order
+1. `.tracker/` in the project, a copy of the repo's `tracker/`
+2. this skill in the project's skills folder
+3. **the hooks of every harness that will work here**
+  - without them the page never shows who waits for the owner
+  - silence then looks the same as nobody waiting
+  - the settings are the owner's: show them, merge after an ok, keep what is there
+
+| harness | from `.tracker/hooks/` | to |
+|---|---|---|
+| Claude Code | `claude-code.json` | `.claude/settings.json`, or `settings.local.json` for yourself only |
+| Codex CLI | `codex.json` | `.codex/hooks.json`, then trust it in `/hooks` |
+| Cursor | `cursor.json` | `.cursor/hooks.json`, reports a finished turn only |
+| Gemini CLI | `gemini.json` | `.gemini/settings.json` |
+| GitHub Copilot CLI | `copilot.json` | `.github/hooks/tracker.json` |
+| OpenCode | `opencode.js` | `.opencode/plugins/tracker-waits.js` |
+
+4. check it: restart the harness or open its `/hooks`, then let an agent ask you a question
+  - its card must say it waits, until you answer
+  - nothing shows: the hooks are not loaded
 
 ## start
 - if the page is down: `node .tracker/serve.mjs`
@@ -77,7 +98,7 @@ description: Move work through building, testing, review and done on the domneni
 
 ## waits for you
 - the harness's hooks say it, never you: nothing to write
-- not set up in this project: the README's "waits for you", settings in `.tracker/hooks/`
+- not set up in this project: "set up" above
 - on the page: an amber card and an amber line under the title, with why
   - tell the owner to answer in that agent's own window
 
