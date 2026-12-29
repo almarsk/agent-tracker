@@ -114,6 +114,8 @@
   #rounds div:nth-child(n+2) i { background: var(--bad); }
   #rounds div:nth-child(n+2) span { color: var(--bad); }
   ::selection { background: var(--g); color: var(--bg); }
+  /* a box that scrolls has no bar: an edge fades while more sits past it, as in the ui kit */
+  #agents, ul, ol { scrollbar-width: none; --t: 0px; --b: 0px; --l: 0px; --r: 0px; mask-image: linear-gradient(to bottom, transparent, #000 var(--t), #000 calc(100% - var(--b)), transparent), linear-gradient(to right, transparent, #000 var(--l), #000 calc(100% - var(--r)), transparent); mask-composite: intersect; }
 </style>
 </head>
 <body>
@@ -315,6 +317,17 @@
   }
   $("theme").value = localStorage.getItem("theme") || "";
   $("theme").onchange = (e) => { const v = e.target.value; localStorage.setItem("theme", v); if (v) document.documentElement.dataset.theme = v; else delete document.documentElement.dataset.theme; };
+  function fade(box) {
+    const on = (more) => (more ? "28px" : "0px");
+    box.style.setProperty("--t", on(box.scrollTop > 1));
+    box.style.setProperty("--b", on(box.scrollHeight - box.clientHeight - box.scrollTop > 1));
+    box.style.setProperty("--l", on(box.scrollLeft > 1));
+    box.style.setProperty("--r", on(box.scrollWidth - box.clientWidth - box.scrollLeft > 1));
+  }
+  const fadeAll = () => document.querySelectorAll("#agents, ul, ol").forEach(fade);
+  document.addEventListener("scroll", (e) => e.target.matches?.("#agents, ul, ol") && fade(e.target), true);
+  addEventListener("resize", fadeAll);
+  setInterval(fadeAll, 500);
   $("reset").onclick = () => { if (!confirm("Reset the board?")) return; localStorage.setItem("reset", Date.now()); localStorage.removeItem("cleared"); cards.clear(); last = ""; read(); };
   const read = () => fetch("/state?from=" + Number(localStorage.getItem("reset") || 0)).then((r) => r.json()).then(draw).catch(() => { $("lost").style.visibility = "visible"; });
   read();
