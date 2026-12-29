@@ -52,8 +52,8 @@ const WORDS = { test: [90, "testing"], built: [99, "review"], review: [99, "revi
 function reported(items, list) {
   const said = {}; // item -> every word an agent said of it
   for (const a of list) for (const s of a.steps) for (const [id, n] of Object.entries(s.items || {})) (said[id] ||= []).push({ at: s.at, who: a.name, n, text: s.text });
-  // handed to an agent that runs: it is being built, whether or not the agent said the item's id
-  const running = new Set(list.filter((a) => a.state === "running").map((a) => a.name));
+  // handed to a running agent that names no item at all: it is being built. One that names items says itself which
+  const running = new Set(list.filter((a) => a.state === "running" && !a.steps.some((s) => s.items)).map((a) => a.name));
   return items.map((i) => {
     const words = (said[i.id] || []).sort((x, y) => x.at - y.at);
     const backs = words.filter((w) => w.n === "back");
