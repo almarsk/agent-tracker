@@ -41,8 +41,9 @@
   #meters .bar i { width: 0; }
   #meters .main b { font-size: 22px; line-height: 1; }
   #meters .main .bar { height: 16px; }
-  #m-five .bar i { background: #ff8c1a; box-shadow: 0 0 8px #ff8c1a; } #m-five b { color: #ff8c1a; }
-  #m-week .bar i { background: #ffe93d; box-shadow: 0 0 8px #ffe93d; } #m-week b { color: #ffe93d; }
+  /* the limits stay quiet, the progress is what glows */
+  #m-five .bar i { background: #b5732f; box-shadow: none; } #m-five b { color: #d98e45; }
+  #m-week .bar i { background: #a89a3c; box-shadow: none; } #m-week b { color: #c9ba55; }
   #asks { font: inherit; font-weight: 700; line-height: 28px; height: 28px; min-width: 0; padding: 0 10px; border: 0; background: var(--ask); color: #000; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; visibility: hidden; cursor: pointer; }
   article.asks { border-color: var(--ask); box-shadow: 0 0 0 2px var(--ask) inset, 0 0 18px rgba(255, 197, 61, .35) inset; }
   article.asks h3, article.asks h3 small { color: var(--ask); }
