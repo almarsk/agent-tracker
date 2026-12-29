@@ -330,16 +330,13 @@
     :root[data-theme="teletext"] h1::before { content: none; }
   }
   /* the toggle left of the dropdown */
-  #mode { margin-left: auto; display: flex; }
-  #mode button { height: 24px; width: 28px; padding: 0; font: 13px/1 system-ui, sans-serif; color: var(--mid); background: var(--bg); border: 1px solid var(--line); cursor: pointer; }
-  #mode button + button { border-left: 0; }
-  #mode button:first-child { border-radius: 6px 0 0 6px; } #mode button:last-child { border-radius: 0 6px 6px 0; }
-  #mode button[aria-pressed="true"] { background: var(--g); color: var(--bg); }
+  #mode { margin-left: auto; width: 28px; height: 24px; padding: 0; display: grid; place-items: center; color: var(--g); background: var(--card, var(--bg)); border: 1px solid var(--line); border-radius: 6px; cursor: pointer; }
+  #mode:hover { border-color: var(--g); }
   #theme-pick { margin-left: 0; }
   @media (max-width: 800px) {
     #title { grid-template-columns: minmax(0, 1fr) auto auto auto; gap: 0 1ch; }
     #mode { grid-area: 1 / 2; } #theme-pick { grid-area: 1 / 3; } #reset { grid-area: 1 / 4; } #asks { grid-area: 2 / 1 / 3 / -1; }
-    #mode button { width: 24px; } #theme, #reset { padding: 0 4px; } #theme { max-width: 11ch; }
+    #theme, #reset { padding: 0 4px; } #theme { max-width: 11ch; }
   }
   /* every theme by day; the dark values above are its night */
   :root:not([data-theme])[data-mode="light"] { color-scheme: light; --bg: #f4faf5; --g: #0b6b2e; --mid: #4d7359; --line: #c9e0cf; --bad: #c22f2f; --ask: #ffc53d; --on-ask: #111; --hi: #04451b; --five: #a4601f; --five-b: #8d5018; --week: #867714; --week-b: #6f620f; }
@@ -391,7 +388,7 @@
     #mode { grid-area: 2 / 1; margin: 0; justify-self: start; } #theme-pick { grid-area: 2 / 3; } #reset { grid-area: 2 / 4; }
     #asks, :root[data-theme] #title #asks { grid-area: 3 / 1 / 4 / -1; max-width: none; }
     #lost { top: 20px; right: 16px; }
-    #mode button { width: 34px; } #theme { max-width: none; } #theme, #reset { padding: 0 10px; }
+    #theme { max-width: none; } #theme, #reset { padding: 0 10px; }
   }
   @media (max-width: 800px) { :root[data-theme="desktop"][data-mode] #title { background: none; } }
 </style>
@@ -399,7 +396,7 @@
 <body>
 <main>
   <header>
-    <div id="title"><h1>agent tracker</h1><button type="button" id="asks" aria-live="polite"></button><div id="mode" role="group" aria-label="light or dark"><button type="button" data-mode="light" aria-label="light" title="light">☀</button><button type="button" data-mode="dark" aria-label="dark" title="dark">☾</button><button type="button" data-mode="system" aria-label="system" title="system">◐</button></div><label id="theme-pick"><select id="theme" aria-label="theme"><option value="">matrix</option><option value="mono">mono</option><option value="papyrus">papyrus</option><option value="blueprint">blueprint</option><option value="departures">departures</option><option value="metro">metro</option><option value="broadsheet">broadsheet</option><option value="desktop">desktop</option><option value="teletext">teletext</option><option value="scoreboard">scoreboard</option><option value="chalkboard">chalkboard</option><option value="wayfinding">wayfinding</option></select></label><button type="button" id="reset">reset</button></div>
+    <div id="title"><h1>agent tracker</h1><button type="button" id="asks" aria-live="polite"></button><button type="button" id="mode"></button><label id="theme-pick"><select id="theme" aria-label="theme"><option value="">matrix</option><option value="mono">mono</option><option value="papyrus">papyrus</option><option value="blueprint">blueprint</option><option value="departures">departures</option><option value="metro">metro</option><option value="broadsheet">broadsheet</option><option value="desktop">desktop</option><option value="teletext">teletext</option><option value="scoreboard">scoreboard</option><option value="chalkboard">chalkboard</option><option value="wayfinding">wayfinding</option></select></label><button type="button" id="reset">reset</button></div>
     <div id="meters">
       <div class="main" id="m-all"><span>progress</span><div class="bar"><i></i></div><b>–</b><small></small></div>
       <div id="m-five"><span>5-hour limit</span><div class="bar"><i></i></div><b>–</b><small></small></div>
@@ -593,8 +590,11 @@
     if (!still) picked = "";
     pick(false);
   }
-  const chosen = () => { for (const b of $("mode").children) b.setAttribute("aria-pressed", b.dataset.mode === (localStorage.getItem("mode") || "system")); };
-  $("mode").onclick = (e) => { const m = e.target.dataset.mode; if (!m) return; localStorage.setItem("mode", m); paint(); chosen(); };
+  // one small icon, three states in a loop, as the ui kit's theme button
+  const NEXT = { system: "light", light: "dark", dark: "system" };
+  const ICON = { system: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>', light: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>', dark: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>' };
+  const chosen = () => { const m = localStorage.getItem("mode") in NEXT ? localStorage.getItem("mode") : "system"; const b = $("mode"); b.innerHTML = ICON[m]; b.title = "light or dark: " + m; b.setAttribute("aria-label", b.title); b.dataset.now = m; };
+  $("mode").onclick = () => { localStorage.setItem("mode", NEXT[$("mode").dataset.now]); paint(); chosen(); };
   chosen();
   $("theme").value = localStorage.getItem("theme") || "";
   if (!$("theme").selectedOptions.length) { $("theme").value = ""; localStorage.removeItem("theme"); delete document.documentElement.dataset.theme; }
