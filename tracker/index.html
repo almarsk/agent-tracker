@@ -322,6 +322,8 @@
     :root[data-theme="departures"] h1 { padding: 0 6px; letter-spacing: 0; font-size: 14px; }
     :root[data-theme="desktop"] #title { background: none; }
     :root[data-theme="desktop"] h1 { padding: 0; font-size: 13px; }
+    :root:is([data-theme="scoreboard"], [data-theme="teletext"]) h1 { padding-inline: 0; letter-spacing: 0; font-size: 13px; background: none; }
+    :root[data-theme="teletext"] h1::before { content: none; }
   }
 </style>
 </head>
