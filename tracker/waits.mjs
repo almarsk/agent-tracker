@@ -39,8 +39,8 @@ try {
   // a subagent has its own id beside the session's
   const id = String(p.agent_id || p.agentId || p.conversation_id || p.session_id || p.sessionId || p.sessionID || named || harness);
   const key = /^[A-Za-z0-9_-]{1,80}$/.test(id) ? id : createHash("sha256").update(id).digest("hex").slice(0, 32);
-  // the first `tell.mjs NAME` seen from an id is its name; the launcher's lines about another agent are not
-  const said = named || /\bnode\s+\S*tell\.mjs["']?\s+([a-z0-9-]{1,40})(?=\s)(?!\s+(?:harness|tokens|failed)\b)/.exec(command(p))?.[1];
+  // the first `tell.mjs NAME` seen from an id is its name; the launcher's and the main agent's lines about another agent are not
+  const said = named || /\bnode\s+\S*tell\.mjs["']?\s+([a-z0-9-]{1,40})(?=\s)(?!\s+(?:harness|tokens|done|failed)\b)/.exec(command(p))?.[1];
   if (said && /^[a-z0-9-]{1,40}$/.test(said) && !read(key + ".name")) write(key + ".name", said);
 
   let why = kind;
