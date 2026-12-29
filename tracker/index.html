@@ -82,8 +82,8 @@
   .top span, .top button { font-weight: 700; }
   .top button { font-family: inherit; font-size: inherit; line-height: inherit; text-align: left; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
   li.can { cursor: pointer; } li.can:hover .top { color: var(--hi); }
-  #board .top, article { transition: opacity .15s; }
-  #board.picking li:not(.picked) .top, .picking article:not(.picked) { opacity: .3; }
+  #board li, article { transition: opacity .15s; }
+  #board.picking li:not(.picked), .picking article:not(.picked) { opacity: .3; }
   article { cursor: pointer; }
   article.picked { box-shadow: inset 0 0 0 1px var(--g), inset 0 0 24px color-mix(in srgb, var(--g) 25%, transparent); }
   button:focus-visible { outline: 1px solid var(--g); outline-offset: 2px; }
