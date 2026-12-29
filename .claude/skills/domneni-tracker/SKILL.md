@@ -61,6 +61,19 @@ description: Move work through building, testing, review and done on the agent t
 - if you stop: `tell.mjs NAME failed "why"`
 - a name used again after that is a new run, its clock starts again
 
+## analyse, then cut
+- unasked, before the first item: the owner should not have to push for it
+- read what the plan touches: code, notes, what is half done already
+- take every line of the plan apart
+  - each result the owner can check
+  - what it needs first, what it breaks, what shares its files
+  - the unsaid parts: tests, texts, docs, settings, every screen and caller
+  - what only the owner can do, in order
+- an item you cannot say the proof of is not analysed yet
+- an open question gets a default, said with the plan
+- compare the items with the plan: every line is in or later
+- found more while working: add the item the same turn
+
 ## cut work into items
 - one item = one result the owner can check
 - name: what changes for the user, short, no file names
